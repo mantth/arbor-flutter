@@ -59,6 +59,32 @@ class S {
   String get toolCall => isZh ? '工具' : 'Tool';
   String get plan => isZh ? '计划' : 'Plan';
   String get broadcastTeam => isZh ? '团队广播' : 'Broadcast to all';
+  String get files => isZh ? '文件库' : 'Files';
+  String get noAgents => isZh ? '暂无成员' : 'No agents yet';
+  String get noFiles => isZh ? '暂无文件' : 'No files yet';
+  String get noProjects => isZh ? '暂无项目' : 'No projects yet';
+  String get createBtn => isZh ? '新建' : 'New';
+  String get save => isZh ? '保存' : 'Save';
+  String get edit => isZh ? '编辑' : 'Edit';
+  String get delete => isZh ? '删除' : 'Delete';
+  String get name => isZh ? '名称' : 'Name';
+  String get description => isZh ? '描述' : 'Description';
+  String get workingDir => isZh ? '工作目录' : 'Working Directory';
+  String get role => isZh ? '角色' : 'Role';
+  String get content => isZh ? '内容' : 'Content';
+  String get newTeam => isZh ? '新建团队' : 'New Team';
+  String get editTeam => isZh ? '编辑团队' : 'Edit Team';
+  String get newProject => isZh ? '新建项目' : 'New Project';
+  String get editProject => isZh ? '编辑项目' : 'Edit Project';
+  String get newGroup => isZh ? '新建群聊' : 'New Group';
+  String get editGroup => isZh ? '编辑群聊' : 'Edit Group';
+  String get newAgent => isZh ? '新建成员' : 'New Agent';
+  String get editAgent => isZh ? '编辑成员' : 'Edit Agent';
+  String get newFile => isZh ? '新建文档' : 'New File';
+  String get chat => isZh ? '私聊' : 'Chat';
+  String get openChatroom => isZh ? '打开聊天室' : 'Open Chatroom';
+  String confirmDelete(String name) =>
+      isZh ? '确定删除「$name」吗？此操作不可撤销。' : 'Delete "$name"? This cannot be undone.';
 
   String kindLabel(String kind) {
     if (!isZh) {

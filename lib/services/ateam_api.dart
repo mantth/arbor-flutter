@@ -312,4 +312,242 @@ class ATeamApi {
       },
     );
   }
+
+  // ---------- Teams CRUD ----------
+
+  Future<Team> createTeam({required String name, String description = ''}) {
+    return _wrap(
+      () => _dio.post(
+        '/api/v1/teams',
+        data: {'name': name, 'description': description},
+      ),
+      (data) => Team.fromJson(Map<String, dynamic>.from(data as Map)),
+    );
+  }
+
+  Future<Team> updateTeam(
+    String teamId, {
+    required String name,
+    String description = '',
+  }) {
+    return _wrap(
+      () => _dio.patch(
+        '/api/v1/teams/$teamId',
+        data: {'name': name, 'description': description},
+      ),
+      (data) => Team.fromJson(Map<String, dynamic>.from(data as Map)),
+    );
+  }
+
+  Future<void> deleteTeam(String teamId) {
+    return _wrap(() => _dio.delete('/api/v1/teams/$teamId'), (_) {});
+  }
+
+  // ---------- Projects CRUD ----------
+
+  Future<Project> createProject(
+    String teamId, {
+    required String name,
+    String key = '',
+    String description = '',
+    String workingDir = '',
+  }) {
+    return _wrap(
+      () => _dio.post(
+        '/api/v1/teams/$teamId/projects',
+        data: {
+          'name': name,
+          if (key.isNotEmpty) 'key': key,
+          'description': description,
+          'working_dir': workingDir,
+        },
+      ),
+      (data) => Project.fromJson(Map<String, dynamic>.from(data as Map)),
+    );
+  }
+
+  Future<Project> updateProject(
+    String teamId,
+    String projectId, {
+    required String name,
+    String description = '',
+    String workingDir = '',
+  }) {
+    return _wrap(
+      () => _dio.patch(
+        '/api/v1/teams/$teamId/projects/$projectId',
+        data: {
+          'name': name,
+          'description': description,
+          'working_dir': workingDir,
+        },
+      ),
+      (data) => Project.fromJson(Map<String, dynamic>.from(data as Map)),
+    );
+  }
+
+  Future<void> deleteProject(String teamId, String projectId) {
+    return _wrap(
+      () => _dio.delete('/api/v1/teams/$teamId/projects/$projectId'),
+      (_) {},
+    );
+  }
+
+  // ---------- Chat Groups CRUD ----------
+
+  Future<ChatGroup> createChatGroup(
+    String teamId, {
+    required String name,
+    String description = '',
+    required List<String> memberAgentIds,
+  }) {
+    return _wrap(
+      () => _dio.post(
+        '/api/v1/teams/$teamId/groups',
+        data: {
+          'name': name,
+          'description': description,
+          'member_agent_ids': memberAgentIds,
+        },
+      ),
+      (data) => ChatGroup.fromJson(Map<String, dynamic>.from(data as Map)),
+    );
+  }
+
+  Future<ChatGroup> updateChatGroup(
+    String teamId,
+    String groupId, {
+    required String name,
+    String description = '',
+    required List<String> memberAgentIds,
+  }) {
+    return _wrap(
+      () => _dio.patch(
+        '/api/v1/teams/$teamId/groups/$groupId',
+        data: {
+          'name': name,
+          'description': description,
+          'member_agent_ids': memberAgentIds,
+        },
+      ),
+      (data) => ChatGroup.fromJson(Map<String, dynamic>.from(data as Map)),
+    );
+  }
+
+  Future<void> deleteChatGroup(String teamId, String groupId) {
+    return _wrap(
+      () => _dio.delete('/api/v1/teams/$teamId/groups/$groupId'),
+      (_) {},
+    );
+  }
+
+  // ---------- Agents CRUD ----------
+
+  Future<Agent> createAgent(
+    String teamId, {
+    required String name,
+    required String role,
+    String project = '',
+    String description = '',
+    String approvalMode = 'auto',
+    String approverScope = 'human',
+  }) {
+    return _wrap(
+      () => _dio.post(
+        '/api/v1/teams/$teamId/agents',
+        data: {
+          'name': name,
+          'role': role,
+          if (project.isNotEmpty) 'project': project,
+          'description': description,
+          'approval_mode': approvalMode,
+          'approver_scope': approverScope,
+        },
+      ),
+      (data) => Agent.fromJson(Map<String, dynamic>.from(data as Map)),
+    );
+  }
+
+  Future<Agent> updateAgent(
+    String teamId,
+    String agentId, {
+    required String name,
+    required String role,
+    String project = '',
+    String description = '',
+  }) {
+    return _wrap(
+      () => _dio.patch(
+        '/api/v1/teams/$teamId/agents/$agentId',
+        data: {
+          'name': name,
+          'role': role,
+          'project': project,
+          'description': description,
+        },
+      ),
+      (data) => Agent.fromJson(Map<String, dynamic>.from(data as Map)),
+    );
+  }
+
+  Future<void> deleteAgent(String teamId, String agentId) {
+    return _wrap(
+      () => _dio.delete('/api/v1/teams/$teamId/agents/$agentId'),
+      (_) {},
+    );
+  }
+
+  // ---------- File Vault ----------
+
+  Future<List<ArtifactFile>> listFiles(String teamId, {String? query}) {
+    return _wrap(
+      () => _dio.get(
+        '/api/v1/teams/$teamId/files',
+        queryParameters: {
+          if (query != null && query.isNotEmpty) 'q': query,
+        },
+      ),
+      (data) => ((data as Map)['files'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(ArtifactFile.fromJson)
+          .toList(),
+    );
+  }
+
+  Future<String> getFileContent(String teamId, String fileId) {
+    return _wrap(
+      () => _dio.get<String>(
+        '/api/v1/teams/$teamId/files/$fileId/content',
+        options: Options(responseType: ResponseType.plain),
+      ),
+      (data) => data?.toString() ?? '',
+    );
+  }
+
+  Future<ArtifactFile> createTextFile(
+    String teamId, {
+    required String name,
+    required String content,
+    String description = '',
+  }) {
+    return _wrap(
+      () => _dio.post(
+        '/api/v1/teams/$teamId/files',
+        data: {
+          'name': name,
+          'content': content,
+          'description': description,
+          'content_type': 'text/plain',
+        },
+      ),
+      (data) => ArtifactFile.fromJson(Map<String, dynamic>.from(data as Map)),
+    );
+  }
+
+  Future<void> deleteFile(String teamId, String fileId) {
+    return _wrap(
+      () => _dio.delete('/api/v1/teams/$teamId/files/$fileId'),
+      (_) {},
+    );
+  }
 }

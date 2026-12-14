@@ -43,6 +43,16 @@ void main() {
     });
     expect(gs.agentSessions['a-1'], 'acp-1');
     expect(gs.agentSessions['a-2'], 'acp-2');
+
+    final file = ArtifactFile.fromJson({
+      'id': 'f-1',
+      'team_id': 't-1',
+      'name': 'spec.md',
+      'size_bytes': 2048,
+      'uploader_name': 'Alice',
+    });
+    expect(file.name, 'spec.md');
+    expect(file.sizeBytes, 2048);
   });
 
   testWidgets('ATeamApp renders ConnectScreen when no server is active',

@@ -109,6 +109,8 @@ class Agent {
     this.pendingCount = 0,
     this.agentRuntimeType = 'external',
     this.sessionId = '',
+    this.workingDir = '',
+    this.approvalMode = 'auto',
   });
 
   final String id;
@@ -121,6 +123,8 @@ class Agent {
   final int pendingCount;
   final String agentRuntimeType;
   final String sessionId;
+  final String workingDir;
+  final String approvalMode;
 
   factory Agent.fromJson(Map<String, dynamic> json) => Agent(
         id: (json['id'] as String?) ?? '',
@@ -133,6 +137,8 @@ class Agent {
         pendingCount: (json['pending_count'] as num?)?.toInt() ?? 0,
         agentRuntimeType: (json['runtime_type'] as String?) ?? 'external',
         sessionId: (json['session_id'] as String?) ?? '',
+        workingDir: (json['working_dir'] as String?) ?? '',
+        approvalMode: (json['approval_mode'] as String?) ?? 'auto',
       );
 }
 
@@ -452,5 +458,38 @@ class RunLogChunk {
         meta: json['meta'] is Map
             ? Map<String, dynamic>.from(json['meta'] as Map)
             : null,
+      );
+}
+
+class ArtifactFile {
+  const ArtifactFile({
+    required this.id,
+    required this.teamId,
+    required this.name,
+    this.contentType = 'text/plain',
+    this.sizeBytes = 0,
+    this.description = '',
+    this.uploaderName = '',
+    this.createdAt,
+  });
+
+  final String id;
+  final String teamId;
+  final String name;
+  final String contentType;
+  final int sizeBytes;
+  final String description;
+  final String uploaderName;
+  final DateTime? createdAt;
+
+  factory ArtifactFile.fromJson(Map<String, dynamic> json) => ArtifactFile(
+        id: (json['id'] as String?) ?? '',
+        teamId: (json['team_id'] as String?) ?? '',
+        name: (json['name'] as String?) ?? '',
+        contentType: (json['content_type'] as String?) ?? 'text/plain',
+        sizeBytes: (json['size_bytes'] as num?)?.toInt() ?? 0,
+        description: (json['description'] as String?) ?? '',
+        uploaderName: (json['uploader_name'] as String?) ?? '',
+        createdAt: _parseDate(json['created_at']),
       );
 }

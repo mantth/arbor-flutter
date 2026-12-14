@@ -6,7 +6,10 @@ import '../../providers/app_providers.dart';
 import '../../providers/workspace_provider.dart';
 import '../widgets/chat_view.dart';
 import '../widgets/sidebar_nav.dart';
+import 'agents_view.dart';
 import 'approvals_view.dart';
+import 'files_view.dart';
+import 'projects_view.dart';
 import 'runs_view.dart';
 
 class WorkspaceScreen extends ConsumerStatefulWidget {
@@ -30,13 +33,18 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isDesktop = constraints.maxWidth >= WorkspaceScreen._desktopBreakpoint;
+        final isDesktop =
+            constraints.maxWidth >= WorkspaceScreen._desktopBreakpoint;
 
         Widget buildContent(Widget? menuButton) {
           return switch (ws.activeTab) {
             WorkspaceTab.chat => ChatView(leadingMenuButton: menuButton),
+            WorkspaceTab.projects =>
+              ProjectsView(leadingMenuButton: menuButton),
+            WorkspaceTab.agents => AgentsView(leadingMenuButton: menuButton),
             WorkspaceTab.approvals =>
               ApprovalsView(leadingMenuButton: menuButton),
+            WorkspaceTab.files => FilesView(leadingMenuButton: menuButton),
             WorkspaceTab.runs => RunsView(leadingMenuButton: menuButton),
           };
         }
@@ -85,12 +93,33 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
                         ),
                         const SizedBox(height: 6),
                         _RailBtn(
+                          icon: Icons.folder_outlined,
+                          tooltip: s.projects,
+                          selected: ws.activeTab == WorkspaceTab.projects,
+                          onTap: () => notifier.setTab(WorkspaceTab.projects),
+                        ),
+                        const SizedBox(height: 6),
+                        _RailBtn(
+                          icon: Icons.smart_toy_outlined,
+                          tooltip: s.members,
+                          selected: ws.activeTab == WorkspaceTab.agents,
+                          onTap: () => notifier.setTab(WorkspaceTab.agents),
+                        ),
+                        const SizedBox(height: 6),
+                        _RailBtn(
                           icon: Icons.verified_user_outlined,
                           tooltip: s.approvals,
                           selected: ws.activeTab == WorkspaceTab.approvals,
                           badgeCount: ws.pendingApprovalCount,
                           badgeColor: c.amber,
                           onTap: () => notifier.setTab(WorkspaceTab.approvals),
+                        ),
+                        const SizedBox(height: 6),
+                        _RailBtn(
+                          icon: Icons.folder_copy_outlined,
+                          tooltip: s.files,
+                          selected: ws.activeTab == WorkspaceTab.files,
+                          onTap: () => notifier.setTab(WorkspaceTab.files),
                         ),
                         const SizedBox(height: 6),
                         _RailBtn(

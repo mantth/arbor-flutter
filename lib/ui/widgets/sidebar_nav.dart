@@ -7,6 +7,7 @@ import '../../models/models.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/workspace_provider.dart';
 import 'agent_avatar.dart';
+import 'manage_dialogs.dart';
 
 class SidebarNav extends ConsumerStatefulWidget {
   const SidebarNav({
@@ -151,15 +152,46 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
               padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(6, 4, 6, 6),
-                  child: Text(
-                    '${s.teams.toUpperCase()} (${ws.teams.length})',
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.6,
-                      color: c.textMuted,
-                    ),
+                  padding: const EdgeInsets.fromLTRB(6, 4, 2, 6),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${s.teams.toUpperCase()} (${ws.teams.length})',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.6,
+                            color: c.textMuted,
+                          ),
+                        ),
+                      ),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(6),
+                        onTap: () => showTeamDialog(context),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 2,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.add_rounded, size: 13, color: c.accent),
+                              const SizedBox(width: 2),
+                              Text(
+                                s.createBtn,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                  color: c.accent,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 if (ws.teams.isEmpty && !ws.loading)
@@ -305,7 +337,41 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
                         color: c.textMuted,
                       ),
                     ),
-                    const SizedBox(width: 2),
+                    PopupMenuButton<String>(
+                      padding: EdgeInsets.zero,
+                      iconSize: 15,
+                      icon: Icon(
+                        Icons.more_horiz_rounded,
+                        size: 14,
+                        color: c.textMuted,
+                      ),
+                      onSelected: (action) async {
+                        if (action == 'edit') {
+                          await showTeamDialog(context, editing: team);
+                        } else if (action == 'delete') {
+                          if (await showDeleteConfirmDialog(
+                            context,
+                            ref,
+                            name: team.name,
+                          )) {
+                            await notifier.deleteTeam(team.id);
+                          }
+                        }
+                      },
+                      itemBuilder: (_) => [
+                        PopupMenuItem(
+                          value: 'edit',
+                          child: Text(s.editTeam, style: const TextStyle(fontSize: 12.5)),
+                        ),
+                        PopupMenuItem(
+                          value: 'delete',
+                          child: Text(
+                            s.delete,
+                            style: TextStyle(fontSize: 12.5, color: c.rose),
+                          ),
+                        ),
+                      ],
+                    ),
                     Icon(
                       isExpanded
                           ? Icons.keyboard_arrow_down_rounded
@@ -331,7 +397,16 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (ws.projects.isNotEmpty) ...[
-                    _TreeLabel(label: s.projects),
+                    _TreeLabel(
+                      label: s.projects,
+                      active: ws.activeTab == WorkspaceTab.projects,
+                      onLabelTap: () {
+                        notifier.setTab(WorkspaceTab.projects);
+                        widget.onNavigate?.call();
+                      },
+                      onAddTap: () => showProjectDialog(context),
+                      addTooltip: s.newProject,
+                    ),
                     for (final project in ws.projects)
                       _buildProjectBranch(context, c, s, ws, notifier, project),
                   ] else ...[
@@ -349,6 +424,16 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
                   ],
                   const SizedBox(height: 6),
                   _TeamTabRow(
+                    icon: Icons.smart_toy_outlined,
+                    label: s.members,
+                    selected: ws.activeTab == WorkspaceTab.agents,
+                    onTap: () {
+                      notifier.setTab(WorkspaceTab.agents);
+                      widget.onNavigate?.call();
+                    },
+                  ),
+                  const SizedBox(height: 2),
+                  _TeamTabRow(
                     icon: Icons.verified_user_outlined,
                     label: s.approvals,
                     selected: ws.activeTab == WorkspaceTab.approvals,
@@ -360,6 +445,16 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
                         : null,
                     onTap: () {
                       notifier.setTab(WorkspaceTab.approvals);
+                      widget.onNavigate?.call();
+                    },
+                  ),
+                  const SizedBox(height: 2),
+                  _TeamTabRow(
+                    icon: Icons.folder_copy_outlined,
+                    label: s.files,
+                    selected: ws.activeTab == WorkspaceTab.files,
+                    onTap: () {
+                      notifier.setTab(WorkspaceTab.files);
                       widget.onNavigate?.call();
                     },
                   ),
@@ -537,20 +632,22 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
         ),
 
         // Groups
-        if (rowGroups.isNotEmpty) ...[
-          _TreeLabel(label: s.groups),
-          for (final group in rowGroups)
-            _buildGroupItem(
-              context,
-              c,
-              s,
-              ws,
-              notifier,
-              group,
-              projectKey: projectKey,
-              projectActive: projectActive,
-            ),
-        ],
+        _TreeLabel(
+          label: s.groups,
+          onAddTap: () => showChatGroupDialog(context),
+          addTooltip: s.newGroup,
+        ),
+        for (final group in rowGroups)
+          _buildGroupItem(
+            context,
+            c,
+            s,
+            ws,
+            notifier,
+            group,
+            projectKey: projectKey,
+            projectActive: projectActive,
+          ),
 
         // Direct Messages
         if (rowAgents.isNotEmpty) ...[
@@ -800,23 +897,49 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
 }
 
 class _TreeLabel extends StatelessWidget {
-  const _TreeLabel({required this.label});
+  const _TreeLabel({
+    required this.label,
+    this.active = false,
+    this.onLabelTap,
+    this.onAddTap,
+    this.addTooltip,
+  });
 
   final String label;
+  final bool active;
+  final VoidCallback? onLabelTap;
+  final VoidCallback? onAddTap;
+  final String? addTooltip;
 
   @override
   Widget build(BuildContext context) {
     final c = ATeamColors.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 3),
-      child: Text(
-        label.toUpperCase(),
-        style: TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.6,
-          color: c.textMuted,
-        ),
+      padding: const EdgeInsets.fromLTRB(8, 8, 4, 3),
+      child: Row(
+        children: [
+          Expanded(
+            child: GestureDetector(
+              onTap: onLabelTap,
+              child: Text(
+                label.toUpperCase(),
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.6,
+                  color: active ? c.accent : c.textMuted,
+                ),
+              ),
+            ),
+          ),
+          if (onAddTap != null)
+            _MiniIconBtn(
+              icon: Icons.add_rounded,
+              tooltip: addTooltip ?? label,
+              inverted: false,
+              onTap: onAddTap!,
+            ),
+        ],
       ),
     );
   }

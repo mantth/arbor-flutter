@@ -7,7 +7,7 @@ import '../services/ateam_api.dart';
 import '../services/ateam_ws.dart';
 import 'app_providers.dart';
 
-enum WorkspaceTab { chat, approvals, runs }
+enum WorkspaceTab { chat, projects, agents, approvals, files, runs }
 
 class WorkspaceState {
   const WorkspaceState({
@@ -27,6 +27,7 @@ class WorkspaceState {
     this.hasMoreMessages = false,
     this.loadingMore = false,
     this.approvals = const [],
+    this.files = const [],
     this.runs = const [],
     this.liveLogs = const {},
     this.wsConnected = false,
@@ -54,6 +55,7 @@ class WorkspaceState {
   final bool hasMoreMessages;
   final bool loadingMore;
   final List<Approval> approvals;
+  final List<ArtifactFile> files;
   final List<AgentRun> runs;
   final Map<String, List<RunLogChunk>> liveLogs;
   final bool wsConnected;
@@ -228,6 +230,7 @@ class WorkspaceState {
     bool? hasMoreMessages,
     bool? loadingMore,
     List<Approval>? approvals,
+    List<ArtifactFile>? files,
     List<AgentRun>? runs,
     Map<String, List<RunLogChunk>>? liveLogs,
     bool? wsConnected,
@@ -262,6 +265,7 @@ class WorkspaceState {
       hasMoreMessages: hasMoreMessages ?? this.hasMoreMessages,
       loadingMore: loadingMore ?? this.loadingMore,
       approvals: approvals ?? this.approvals,
+      files: files ?? this.files,
       runs: runs ?? this.runs,
       liveLogs: liveLogs ?? this.liveLogs,
       wsConnected: wsConnected ?? this.wsConnected,
@@ -379,6 +383,7 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
         api.listDMSessions(teamId),
         api.listApprovals(teamId),
         api.listAgentRuns(teamId),
+        api.listFiles(teamId).catchError((_) => const <ArtifactFile>[]),
       ]);
       if (!ref.mounted || (token != null && token != _loadToken)) return;
 
@@ -389,6 +394,7 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
       final dmSessions = results[4] as List<DMSession>;
       final approvals = results[5] as List<Approval>;
       final runs = results[6] as List<AgentRun>;
+      final files = results[7] as List<ArtifactFile>;
 
       var projectKey = state.activeProjectKey;
       if (projectKey.isNotEmpty && !projects.any((p) => p.key == projectKey)) {
@@ -425,6 +431,7 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
         activeDmSessionId: activeDmSessionId,
         clearActiveDmSession: activeDmSessionId == null,
         approvals: approvals,
+        files: files,
         runs: runs,
       );
       await loadMessages(silent: silent);
@@ -802,6 +809,233 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
     final teamId = state.selectedTeamId;
     if (api == null || teamId == null) return '';
     return api.getRunLogs(teamId, runId);
+  }
+
+  // ---------- Teams / Projects / Groups / Agents / Files CRUD ----------
+
+  Future<void> createTeam({required String name, String description = ''}) async {
+    final api = _api;
+    if (api == null) return;
+    final created = await api.createTeam(name: name, description: description);
+    if (!ref.mounted) return;
+    final teams = await api.listTeams();
+    if (!ref.mounted) return;
+    state = state.copyWith(teams: teams);
+    await selectTeam(created.id);
+  }
+
+  Future<void> updateTeam(
+    String teamId, {
+    required String name,
+    String description = '',
+  }) async {
+    final api = _api;
+    if (api == null) return;
+    await api.updateTeam(teamId, name: name, description: description);
+    if (!ref.mounted) return;
+    final teams = await api.listTeams();
+    if (!ref.mounted) return;
+    state = state.copyWith(teams: teams);
+  }
+
+  Future<void> deleteTeam(String teamId) async {
+    final api = _api;
+    if (api == null) return;
+    await api.deleteTeam(teamId);
+    if (!ref.mounted) return;
+    await loadInitial();
+  }
+
+  Future<void> createProject({
+    required String name,
+    String description = '',
+    String workingDir = '',
+  }) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    final created = await api.createProject(
+      teamId,
+      name: name,
+      description: description,
+      workingDir: workingDir,
+    );
+    if (!ref.mounted) return;
+    await _loadTeamData(teamId, silent: true);
+    if (!ref.mounted) return;
+    await selectProject(created.key);
+  }
+
+  Future<void> updateProject(
+    String projectId, {
+    required String name,
+    String description = '',
+    String workingDir = '',
+  }) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    await api.updateProject(
+      teamId,
+      projectId,
+      name: name,
+      description: description,
+      workingDir: workingDir,
+    );
+    if (!ref.mounted) return;
+    await _loadTeamData(teamId, silent: true);
+  }
+
+  Future<void> deleteProject(String projectId) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    await api.deleteProject(teamId, projectId);
+    if (!ref.mounted) return;
+    await _loadTeamData(teamId, silent: true);
+  }
+
+  Future<void> createChatGroup({
+    required String name,
+    String description = '',
+    required List<String> memberAgentIds,
+  }) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    final created = await api.createChatGroup(
+      teamId,
+      name: name,
+      description: description,
+      memberAgentIds: memberAgentIds,
+    );
+    if (!ref.mounted) return;
+    await _loadTeamData(teamId, silent: true);
+    if (!ref.mounted) return;
+    await openGroup(created.id);
+  }
+
+  Future<void> updateChatGroup(
+    String groupId, {
+    required String name,
+    String description = '',
+    required List<String> memberAgentIds,
+  }) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    await api.updateChatGroup(
+      teamId,
+      groupId,
+      name: name,
+      description: description,
+      memberAgentIds: memberAgentIds,
+    );
+    if (!ref.mounted) return;
+    await _loadTeamData(teamId, silent: true);
+  }
+
+  Future<void> deleteChatGroup(String groupId) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    await api.deleteChatGroup(teamId, groupId);
+    if (!ref.mounted) return;
+    if (state.activeGroupId == groupId) {
+      state = state.copyWith(
+        clearActiveGroup: true,
+        clearActiveGroupSession: true,
+      );
+    }
+    await _loadTeamData(teamId, silent: true);
+  }
+
+  Future<void> createAgent({
+    required String name,
+    required String role,
+    String project = '',
+    String description = '',
+  }) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    await api.createAgent(
+      teamId,
+      name: name,
+      role: role,
+      project: project,
+      description: description,
+    );
+    if (!ref.mounted) return;
+    await _loadTeamData(teamId, silent: true);
+  }
+
+  Future<void> updateAgent(
+    String agentId, {
+    required String name,
+    required String role,
+    String project = '',
+    String description = '',
+  }) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    await api.updateAgent(
+      teamId,
+      agentId,
+      name: name,
+      role: role,
+      project: project,
+      description: description,
+    );
+    if (!ref.mounted) return;
+    await _loadTeamData(teamId, silent: true);
+  }
+
+  Future<void> deleteAgent(String agentId) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    await api.deleteAgent(teamId, agentId);
+    if (!ref.mounted) return;
+    if (state.dmAgentId == agentId) {
+      state = state.copyWith(clearDmAgent: true, clearActiveDmSession: true);
+    }
+    await _loadTeamData(teamId, silent: true);
+  }
+
+  Future<String> fetchFileContent(String fileId) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return '';
+    return api.getFileContent(teamId, fileId);
+  }
+
+  Future<void> createTextFile({
+    required String name,
+    required String content,
+    String description = '',
+  }) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    await api.createTextFile(
+      teamId,
+      name: name,
+      content: content,
+      description: description,
+    );
+    if (!ref.mounted) return;
+    await _loadTeamData(teamId, silent: true);
+  }
+
+  Future<void> deleteFile(String fileId) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    await api.deleteFile(teamId, fileId);
+    if (!ref.mounted) return;
+    await _loadTeamData(teamId, silent: true);
   }
 }
 
