@@ -427,6 +427,7 @@ class RunLogChunk {
     this.text = '',
     this.seq = 0,
     this.timestamp,
+    this.meta,
   });
 
   final String runId;
@@ -437,6 +438,7 @@ class RunLogChunk {
   final String text;
   final int seq;
   final DateTime? timestamp;
+  final Map<String, dynamic>? meta;
 
   factory RunLogChunk.fromJson(Map<String, dynamic> json) => RunLogChunk(
         runId: (json['run_id'] as String?) ?? '',
@@ -447,5 +449,8 @@ class RunLogChunk {
         text: (json['text'] as String?) ?? '',
         seq: (json['seq'] as num?)?.toInt() ?? 0,
         timestamp: _parseDate(json['timestamp']),
+        meta: json['meta'] is Map
+            ? Map<String, dynamic>.from(json['meta'] as Map)
+            : null,
       );
 }

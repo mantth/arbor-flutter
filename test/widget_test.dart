@@ -60,7 +60,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('ATeam'), findsOneWidget);
+    expect(find.text('ATeam Hub'), findsOneWidget);
     expect(find.text('连接到 ATeam 服务器'), findsOneWidget);
   });
 }

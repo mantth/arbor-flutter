@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/theme.dart';
 import '../../models/models.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/workspace_provider.dart';
+import '../widgets/run_log_timeline.dart';
 
 class RunsView extends ConsumerWidget {
   const RunsView({super.key, this.leadingMenuButton});
@@ -18,11 +20,9 @@ class RunsView extends ConsumerWidget {
     WidgetRef ref,
     AgentRun run,
   ) async {
-    final live = ref.read(workspaceProvider).liveLogs[run.id] ?? const [];
-    final liveText = live.map((c) => c.text).join();
     await showDialog<void>(
       context: context,
-      builder: (ctx) => _RunLogsDialog(run: run, initialLiveText: liveText),
+      builder: (_) => _RunLogsDialog(run: run),
     );
   }
 
@@ -31,131 +31,170 @@ class RunsView extends ConsumerWidget {
     final s = ref.watch(stringsProvider);
     final ws = ref.watch(workspaceProvider);
     final notifier = ref.read(workspaceProvider.notifier);
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
+    final c = ATeamColors.of(context);
 
     return Column(
       children: [
         Container(
-          height: 54,
+          height: 50,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            color: cs.surface,
-            border: Border(bottom: BorderSide(color: cs.outlineVariant)),
+            color: c.surface,
+            border: Border(bottom: BorderSide(color: c.border)),
           ),
           child: Row(
             children: [
               ?leadingMenuButton,
-              Icon(Icons.terminal_rounded, size: 20, color: cs.primary),
+              Icon(Icons.terminal_rounded, size: 18, color: c.accent),
               const SizedBox(width: 8),
               Text(
                 s.runs,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: c.textPrimary,
                 ),
               ),
               const Spacer(),
               IconButton(
                 tooltip: s.refresh,
-                icon: const Icon(Icons.refresh_rounded, size: 19),
+                icon: Icon(Icons.refresh_rounded, size: 18, color: c.textMuted),
                 onPressed: () => notifier.refreshAll(),
               ),
             ],
           ),
         ),
         Expanded(
-          child: ws.runs.isEmpty
-              ? Center(
-                  child: Text(
-                    s.noRuns,
-                    style: TextStyle(color: cs.onSurfaceVariant),
-                  ),
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: ws.runs.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
-                  itemBuilder: (context, index) {
-                    final run = ws.runs[index];
-                    final statusColor = switch (run.status) {
-                      'succeeded' || 'completed' => const Color(0xFF10B981),
-                      'failed' || 'error' => cs.error,
-                      'running' || 'queued' => cs.primary,
-                      _ => cs.onSurfaceVariant,
-                    };
-                    return Card(
-                      child: ListTile(
-                        onTap: () => _showLogsDialog(context, ref, run),
-                        leading: Icon(
-                          run.status == 'running'
-                              ? Icons.play_circle_outline_rounded
-                              : run.status == 'failed'
-                                  ? Icons.error_outline_rounded
-                                  : Icons.check_circle_outline_rounded,
-                          color: statusColor,
-                        ),
-                        title: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                run.agentName.isNotEmpty
-                                    ? run.agentName
-                                    : run.agentId,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+          child: Container(
+            color: c.canvas,
+            child: ws.runs.isEmpty
+                ? Center(
+                    child: Text(
+                      s.noRuns,
+                      style: TextStyle(fontSize: 12.5, color: c.textMuted),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: ws.runs.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                    itemBuilder: (context, index) {
+                      final run = ws.runs[index];
+                      final statusColor = switch (run.status) {
+                        'succeeded' || 'completed' => c.emerald,
+                        'failed' || 'error' => c.rose,
+                        'running' || 'queued' => c.accent,
+                        _ => c.textMuted,
+                      };
+                      return Material(
+                        color: c.surface,
+                        borderRadius: BorderRadius.circular(12),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () => _showLogsDialog(context, ref, run),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 11,
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: statusColor.withValues(alpha: 0.14),
-                                borderRadius: BorderRadius.circular(99),
-                              ),
-                              child: Text(
-                                run.status,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
+                            child: Row(
+                              children: [
+                                Icon(
+                                  run.status == 'running'
+                                      ? Icons.play_circle_outline_rounded
+                                      : run.status == 'failed'
+                                          ? Icons.error_outline_rounded
+                                          : Icons.check_circle_outline_rounded,
+                                  size: 18,
                                   color: statusColor,
                                 ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (run.errorMessage.isNotEmpty)
-                              Text(
-                                run.errorMessage,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: cs.error, fontSize: 12),
-                              )
-                            else if (run.summary.isNotEmpty)
-                              Text(
-                                run.summary,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 12),
-                              ),
-                            if (run.createdAt != null)
-                              Text(
-                                _fmt.format(run.createdAt!),
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: cs.onSurfaceVariant,
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              run.agentName.isNotEmpty
+                                                  ? run.agentName
+                                                  : run.agentId,
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w600,
+                                                color: c.textPrimary,
+                                              ),
+                                            ),
+                                          ),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 7,
+                                              vertical: 2,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: statusColor.withValues(
+                                                alpha: 0.14,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(99),
+                                            ),
+                                            child: Text(
+                                              run.status,
+                                              style: TextStyle(
+                                                fontSize: 10.5,
+                                                fontWeight: FontWeight.w600,
+                                                color: statusColor,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      if (run.errorMessage.isNotEmpty) ...[
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          run.errorMessage,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: c.rose,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ] else if (run.summary.isNotEmpty) ...[
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          run.summary,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: c.textSecondary,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ],
+                                      if (run.createdAt != null) ...[
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          _fmt.format(run.createdAt!),
+                                          style: TextStyle(
+                                            fontSize: 10.5,
+                                            color: c.textMuted,
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                          ],
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                ),
+                      );
+                    },
+                  ),
+          ),
         ),
       ],
     );
@@ -163,43 +202,39 @@ class RunsView extends ConsumerWidget {
 }
 
 class _RunLogsDialog extends ConsumerStatefulWidget {
-  const _RunLogsDialog({
-    required this.run,
-    required this.initialLiveText,
-  });
+  const _RunLogsDialog({required this.run});
 
   final AgentRun run;
-  final String initialLiveText;
 
   @override
   ConsumerState<_RunLogsDialog> createState() => _RunLogsDialogState();
 }
 
 class _RunLogsDialogState extends ConsumerState<_RunLogsDialog> {
-  String _logs = '';
+  String _rawLogs = '';
   bool _loading = true;
 
   @override
   void initState() {
     super.initState();
-    _logs = widget.initialLiveText;
     _fetch();
   }
 
   Future<void> _fetch() async {
     try {
-      final fetched =
-          await ref.read(workspaceProvider.notifier).fetchRunLogs(widget.run.id);
+      final fetched = await ref
+          .read(workspaceProvider.notifier)
+          .fetchRunLogs(widget.run.id);
       if (mounted) {
         setState(() {
-          if (fetched.isNotEmpty) _logs = fetched;
+          _rawLogs = fetched;
           _loading = false;
         });
       }
     } catch (e) {
       if (mounted) {
         setState(() {
-          _logs = e.toString();
+          _rawLogs = e.toString();
           _loading = false;
         });
       }
@@ -209,40 +244,48 @@ class _RunLogsDialogState extends ConsumerState<_RunLogsDialog> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
-    final cs = Theme.of(context).colorScheme;
+    final live = ref.watch(
+      workspaceProvider.select((ws) => ws.liveLogs[widget.run.id] ?? const []),
+    );
+    final c = ATeamColors.of(context);
+
     return AlertDialog(
       title: Text(
         widget.run.agentName.isNotEmpty
             ? widget.run.agentName
             : widget.run.agentId,
+        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
       ),
       content: SizedBox(
         width: 560,
         height: 420,
-        child: _loading && _logs.isEmpty
-            ? const Center(child: CircularProgressIndicator())
+        child: _loading && live.isEmpty
+            ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
             : Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: cs.surfaceContainerHighest.withValues(alpha: 0.5),
+                  color: c.canvas,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: SingleChildScrollView(
-                  child: SelectableText(
-                    _logs.isEmpty ? '—' : _logs,
-                    style: const TextStyle(
-                      fontFamily: 'monospace',
-                      fontSize: 12,
-                      height: 1.45,
-                    ),
-                  ),
+                  child: live.isNotEmpty
+                      ? RunLogTimeline(chunks: live, strings: s)
+                      : SelectableText(
+                          _rawLogs.isEmpty ? '—' : _rawLogs,
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 11.5,
+                            height: 1.45,
+                            color: c.textPrimary,
+                          ),
+                        ),
                 ),
               ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(s.cancel),
+          child: Text(s.close),
         ),
       ],
     );

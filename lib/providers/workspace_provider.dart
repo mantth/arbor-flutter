@@ -32,6 +32,7 @@ class WorkspaceState {
     this.wsConnected = false,
     this.activeTab = WorkspaceTab.chat,
     this.searchKind = 'all',
+    this.searchQuery = '',
     this.loading = false,
     this.sending = false,
     this.error,
@@ -58,6 +59,7 @@ class WorkspaceState {
   final bool wsConnected;
   final WorkspaceTab activeTab;
   final String searchKind;
+  final String searchQuery;
   final bool loading;
   final bool sending;
   final String? error;
@@ -136,8 +138,15 @@ class WorkspaceState {
 
   List<ChatMessage> get visibleMessages {
     final kindFilter = searchKind;
+    final q = searchQuery.trim().toLowerCase();
     return messages.where((m) {
       if (kindFilter != 'all' && m.kind != kindFilter) return false;
+      if (q.isNotEmpty) {
+        final hit = m.body.toLowerCase().contains(q) ||
+            m.title.toLowerCase().contains(q) ||
+            m.senderName.toLowerCase().contains(q);
+        if (!hit) return false;
+      }
       if (dmAgentId != null) {
         if (!m.isDirectHumanAgent(dmAgentId!)) return false;
         if (activeDmSessionId != null && activeDmSessionId!.isNotEmpty) {
@@ -167,6 +176,9 @@ class WorkspaceState {
 
   int get pendingApprovalCount =>
       approvals.where((a) => a.status == 'pending').length;
+
+  int get runningCount =>
+      runs.where((r) => r.status == 'running' || r.status == 'queued').length;
 
   List<AgentRun> get activeChannelRunningRuns {
     return runs.where((r) {
@@ -221,6 +233,7 @@ class WorkspaceState {
     bool? wsConnected,
     WorkspaceTab? activeTab,
     String? searchKind,
+    String? searchQuery,
     bool? loading,
     bool? sending,
     String? error,
@@ -254,6 +267,7 @@ class WorkspaceState {
       wsConnected: wsConnected ?? this.wsConnected,
       activeTab: activeTab ?? this.activeTab,
       searchKind: searchKind ?? this.searchKind,
+      searchQuery: searchQuery ?? this.searchQuery,
       loading: loading ?? this.loading,
       sending: sending ?? this.sending,
       error: clearError ? null : (error ?? this.error),
@@ -470,38 +484,54 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
     await loadMessages();
   }
 
-  Future<void> openGroup(String groupId, {String? sessionId}) async {
+  Future<void> openGroup(
+    String groupId, {
+    String? sessionId,
+    String? projectKey,
+  }) async {
     final sessions = state.groupSessionsFor(groupId);
     final resolvedSessionId = sessionId ??
         (sessions.isNotEmpty ? sessions.first.id : null);
     state = state.copyWith(
+      activeProjectKey: projectKey ?? state.activeProjectKey,
       activeGroupId: groupId,
       activeGroupSessionId: resolvedSessionId,
       clearActiveGroupSession: resolvedSessionId == null,
       clearDmAgent: true,
       clearActiveDmSession: true,
       activeTab: WorkspaceTab.chat,
+      searchQuery: '',
     );
     await loadMessages();
   }
 
-  Future<void> openDm(String agentId, {String? sessionId}) async {
+  Future<void> openDm(
+    String agentId, {
+    String? sessionId,
+    String? projectKey,
+  }) async {
     final sessions = state.dmSessionsFor(agentId);
     final resolvedSessionId = sessionId ??
         (sessions.isNotEmpty ? sessions.first.id : null);
     state = state.copyWith(
+      activeProjectKey: projectKey ?? state.activeProjectKey,
       dmAgentId: agentId,
       activeDmSessionId: resolvedSessionId,
       clearActiveDmSession: resolvedSessionId == null,
       clearActiveGroup: true,
       clearActiveGroupSession: true,
       activeTab: WorkspaceTab.chat,
+      searchQuery: '',
     );
     await loadMessages();
   }
 
   void setTab(WorkspaceTab tab) {
     state = state.copyWith(activeTab: tab);
+  }
+
+  void setSearchQuery(String query) {
+    state = state.copyWith(searchQuery: query);
   }
 
   Future<void> setSearchKind(String kind) async {
@@ -580,7 +610,11 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
     }
   }
 
-  Future<void> sendMessage(String body, {String kind = 'task'}) async {
+  Future<void> sendMessage(
+    String body, {
+    String kind = 'task',
+    String? parentId,
+  }) async {
     final api = _api;
     final teamId = state.selectedTeamId;
     final trimmed = body.trim();
@@ -618,6 +652,7 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
         project: project,
         kind: kind,
         body: trimmed,
+        parentId: parentId,
       );
       if (!ref.mounted) return;
 
