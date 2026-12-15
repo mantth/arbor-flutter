@@ -213,12 +213,21 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
 
           // Footer: Server profile + Lang + Theme + Switch Server
           Container(
-            padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+            padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
             decoration: BoxDecoration(
               border: Border(top: BorderSide(color: c.border)),
             ),
             child: Row(
               children: [
+                _IconBtn(
+                  icon: Icons.settings_outlined,
+                  tooltip: s.t('navSettings'),
+                  onTap: () {
+                    notifier.setTab(WorkspaceTab.settings);
+                    widget.onNavigate?.call();
+                  },
+                ),
+                const SizedBox(width: 2),
                 Icon(Icons.dns_outlined, size: 14, color: c.textMuted),
                 const SizedBox(width: 6),
                 Expanded(
@@ -471,6 +480,16 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
                         : null,
                     onTap: () {
                       notifier.setTab(WorkspaceTab.runs);
+                      widget.onNavigate?.call();
+                    },
+                  ),
+                  const SizedBox(height: 2),
+                  _TeamTabRow(
+                    icon: Icons.settings_outlined,
+                    label: s.t('navSettings'),
+                    selected: ws.activeTab == WorkspaceTab.settings,
+                    onTap: () {
+                      notifier.setTab(WorkspaceTab.settings);
                       widget.onNavigate?.call();
                     },
                   ),
@@ -806,7 +825,13 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
         _SolidActiveRow(
           selected: isDmActive,
           softActive: hasMultiple,
-          leading: AgentAvatar(name: agent.name, online: agent.online, size: 20),
+          leading: AgentAvatar(
+            name: agent.name,
+            id: agent.id,
+            role: agent.role,
+            online: agent.online,
+            size: 20,
+          ),
           title: agent.name,
           trailing: Row(
             mainAxisSize: MainAxisSize.min,

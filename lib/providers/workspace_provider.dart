@@ -7,7 +7,7 @@ import '../services/ateam_api.dart';
 import '../services/ateam_ws.dart';
 import 'app_providers.dart';
 
-enum WorkspaceTab { chat, projects, agents, approvals, files, runs }
+enum WorkspaceTab { chat, projects, agents, approvals, files, runs, settings }
 
 class WorkspaceState {
   const WorkspaceState({
@@ -16,6 +16,8 @@ class WorkspaceState {
     this.projects = const [],
     this.activeProjectKey = '',
     this.agents = const [],
+    this.roles = const [],
+    this.health,
     this.chatGroups = const [],
     this.groupSessions = const [],
     this.dmSessions = const [],
@@ -29,6 +31,8 @@ class WorkspaceState {
     this.approvals = const [],
     this.files = const [],
     this.runs = const [],
+    this.runsHasMore = false,
+    this.loadingMoreRuns = false,
     this.liveLogs = const {},
     this.wsConnected = false,
     this.activeTab = WorkspaceTab.chat,
@@ -44,6 +48,8 @@ class WorkspaceState {
   final List<Project> projects;
   final String activeProjectKey;
   final List<Agent> agents;
+  final List<TeamRole> roles;
+  final HealthInfo? health;
   final List<ChatGroup> chatGroups;
   final List<GroupSession> groupSessions;
   final List<DMSession> dmSessions;
@@ -57,6 +63,8 @@ class WorkspaceState {
   final List<Approval> approvals;
   final List<ArtifactFile> files;
   final List<AgentRun> runs;
+  final bool runsHasMore;
+  final bool loadingMoreRuns;
   final Map<String, List<RunLogChunk>> liveLogs;
   final bool wsConnected;
   final WorkspaceTab activeTab;
@@ -208,6 +216,15 @@ class WorkspaceState {
     }).toList();
   }
 
+  List<Agent> activeGroupAgentsForProject(String? projectKey) {
+    return agents.where((a) {
+      if (projectKey != null && projectKey.isNotEmpty) {
+        return a.project.isEmpty || a.project == projectKey;
+      }
+      return true;
+    }).toList();
+  }
+
   WorkspaceState copyWith({
     List<Team>? teams,
     String? selectedTeamId,
@@ -215,6 +232,8 @@ class WorkspaceState {
     List<Project>? projects,
     String? activeProjectKey,
     List<Agent>? agents,
+    List<TeamRole>? roles,
+    HealthInfo? health,
     List<ChatGroup>? chatGroups,
     List<GroupSession>? groupSessions,
     List<DMSession>? dmSessions,
@@ -232,6 +251,8 @@ class WorkspaceState {
     List<Approval>? approvals,
     List<ArtifactFile>? files,
     List<AgentRun>? runs,
+    bool? runsHasMore,
+    bool? loadingMoreRuns,
     Map<String, List<RunLogChunk>>? liveLogs,
     bool? wsConnected,
     WorkspaceTab? activeTab,
@@ -249,6 +270,8 @@ class WorkspaceState {
       projects: projects ?? this.projects,
       activeProjectKey: activeProjectKey ?? this.activeProjectKey,
       agents: agents ?? this.agents,
+      roles: roles ?? this.roles,
+      health: health ?? this.health,
       chatGroups: chatGroups ?? this.chatGroups,
       groupSessions: groupSessions ?? this.groupSessions,
       dmSessions: dmSessions ?? this.dmSessions,
@@ -267,6 +290,8 @@ class WorkspaceState {
       approvals: approvals ?? this.approvals,
       files: files ?? this.files,
       runs: runs ?? this.runs,
+      runsHasMore: runsHasMore ?? this.runsHasMore,
+      loadingMoreRuns: loadingMoreRuns ?? this.loadingMoreRuns,
       liveLogs: liveLogs ?? this.liveLogs,
       wsConnected: wsConnected ?? this.wsConnected,
       activeTab: activeTab ?? this.activeTab,
@@ -280,17 +305,27 @@ class WorkspaceState {
 }
 
 class WorkspaceNotifier extends Notifier<WorkspaceState> {
-  static const _pageLimit = 40;
-
   ATeamWebSocket? _ws;
   Timer? _wsRefreshTimer;
   int _loadToken = 0;
+
+  int get _pageLimit => ref.read(appSettingsProvider).messagePageSize;
 
   @override
   WorkspaceState build() {
     final api = ref.watch(ateamApiProvider);
     _disposeWs();
     ref.onDispose(_disposeWs);
+    ref.listen(appSettingsProvider.select((s) => s.actorName), (_, next) {
+      final current = ref.read(ateamApiProvider);
+      if (current != null) current.actorName = next;
+    });
+    ref.listen(appSettingsProvider.select((s) => s.messagePageSize), (_, next) {
+      final current = ref.read(ateamApiProvider);
+      if (current != null) {
+        current.actorName = ref.read(appSettingsProvider).actorName;
+      }
+    });
     if (api != null) {
       Future.microtask(loadInitial);
     }
@@ -327,9 +362,19 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
       final chunk = RunLogChunk.fromJson(Map<String, dynamic>.from(payload));
       if (chunk.runId.isNotEmpty) {
         final next = Map<String, List<RunLogChunk>>.from(state.liveLogs);
-        final list = [...(next[chunk.runId] ?? const <RunLogChunk>[]), chunk];
-        if (list.length > 200) {
-          list.removeRange(0, list.length - 200);
+        final list = [...(next[chunk.runId] ?? const <RunLogChunk>[])];
+        if (chunk.seq > 0) {
+          final existingIdx = list.indexWhere((e) => e.seq == chunk.seq);
+          if (existingIdx >= 0) {
+            list[existingIdx] = chunk;
+          } else {
+            list.add(chunk);
+          }
+        } else {
+          list.add(chunk);
+        }
+        if (list.length > 2000) {
+          list.removeRange(0, list.length - 2000);
         }
         next[chunk.runId] = list;
         state = state.copyWith(liveLogs: next);
@@ -382,8 +427,10 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
         api.listGroupSessions(teamId),
         api.listDMSessions(teamId),
         api.listApprovals(teamId),
-        api.listAgentRuns(teamId),
+        api.listAgentRuns(teamId, limit: 20),
         api.listFiles(teamId).catchError((_) => const <ArtifactFile>[]),
+        api.listRoles(teamId).catchError((_) => const <TeamRole>[]),
+        api.health().catchError((_) => const HealthInfo(status: '', dbDriver: '', brokerBackend: '')),
       ]);
       if (!ref.mounted || (token != null && token != _loadToken)) return;
 
@@ -395,6 +442,8 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
       final approvals = results[5] as List<Approval>;
       final runs = results[6] as List<AgentRun>;
       final files = results[7] as List<ArtifactFile>;
+      final roles = results[8] as List<TeamRole>;
+      final health = results[9] as HealthInfo;
 
       var projectKey = state.activeProjectKey;
       if (projectKey.isNotEmpty && !projects.any((p) => p.key == projectKey)) {
@@ -423,6 +472,8 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
         projects: projects,
         activeProjectKey: projectKey,
         agents: agents,
+        roles: roles,
+        health: health,
         chatGroups: groups,
         groupSessions: groupSessions,
         dmSessions: dmSessions,
@@ -433,6 +484,8 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
         approvals: approvals,
         files: files,
         runs: runs,
+        runsHasMore: runs.length >= 20,
+        loadingMoreRuns: false,
       );
       await loadMessages(silent: silent);
     } catch (e) {
@@ -446,6 +499,15 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
     if (teamId == null) {
       await loadInitial();
       return;
+    }
+    final api = _api;
+    if (api != null) {
+      try {
+        final teams = await api.listTeams();
+        if (ref.mounted) state = state.copyWith(teams: teams);
+      } catch (_) {
+        // keep the previous team list if refresh fails
+      }
     }
     await _loadTeamData(teamId, silent: silent);
   }
@@ -476,6 +538,7 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
       clearDmAgent: true,
       clearActiveDmSession: true,
       activeTab: WorkspaceTab.chat,
+      searchQuery: '',
     );
     await loadMessages();
   }
@@ -621,6 +684,13 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
     String body, {
     String kind = 'task',
     String? parentId,
+    String targetType = 'team',
+    List<String> targetAgentIds = const [],
+    String? targetRole,
+    String title = '',
+    List<String> fileIds = const [],
+    String? forceApprovalScope,
+    String? projectOverride,
   }) async {
     final api = _api;
     final teamId = state.selectedTeamId;
@@ -629,37 +699,71 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
 
     state = state.copyWith(sending: true, clearError: true);
     try {
-      String targetType = 'team';
-      List<String>? targetAgentIds;
+      String resolvedTargetType = targetType;
+      List<String>? resolvedTargetAgentIds;
+      String? resolvedTargetRole;
       String? groupId;
       String? groupSessionId;
       String? dmSessionId;
       String? project;
 
       if (state.dmAgentId != null) {
-        targetType = 'agent';
-        targetAgentIds = [state.dmAgentId!];
+        resolvedTargetType = 'agent';
+        resolvedTargetAgentIds = [state.dmAgentId!];
         dmSessionId = state.activeDmSessionId;
       } else if (state.activeGroupId != null) {
-        targetType = 'group';
+        resolvedTargetType = 'group';
         groupId = state.activeGroupId;
         groupSessionId = state.activeGroupSessionId;
       } else {
-        targetType = 'team';
-        project = state.activeProjectKey;
+        resolvedTargetType = targetType;
+        resolvedTargetAgentIds =
+            targetAgentIds.isNotEmpty ? targetAgentIds : null;
+        resolvedTargetRole = targetRole;
+        project = projectOverride ?? state.activeProjectKey;
+      }
+
+      Map<String, dynamic>? metadata;
+      if (resolvedTargetType == 'team' || resolvedTargetType == 'group') {
+        final candidates = resolvedTargetType == 'group' && state.activeGroup != null
+            ? state.agents
+                .where((a) => state.activeGroup!.memberAgentIds.contains(a.id))
+                .toList()
+            : state.activeGroupAgentsForProject(project);
+        final lower = trimmed.toLowerCase();
+        final broadcast = RegExp(r'(^|\s)@(all|team)\b', caseSensitive: false)
+            .hasMatch(lower);
+        final mentionedIds = <String>[];
+        for (final a in candidates) {
+          final escaped = RegExp.escape(a.name.toLowerCase());
+          if (RegExp('(^|\\s)@$escaped\\b', caseSensitive: false).hasMatch(lower)) {
+            mentionedIds.add(a.id);
+          }
+        }
+        metadata = {
+          'delivery_policy': broadcast
+              ? 'all'
+              : (mentionedIds.isNotEmpty ? 'mentioned' : 'none'),
+          'mention_agent_ids': broadcast ? <String>[] : mentionedIds,
+        };
       }
 
       final created = await api.sendMessage(
         teamId,
-        targetType: targetType,
-        targetAgentIds: targetAgentIds,
+        targetType: resolvedTargetType,
+        targetAgentIds: resolvedTargetAgentIds,
+        targetRole: resolvedTargetRole,
         groupId: groupId,
         groupSessionId: groupSessionId,
         dmSessionId: dmSessionId,
         project: project,
         kind: kind,
+        title: title,
         body: trimmed,
         parentId: parentId,
+        fileIds: fileIds,
+        forceApprovalScope: forceApprovalScope,
+        metadata: metadata,
       );
       if (!ref.mounted) return;
 
@@ -684,13 +788,254 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
     }
   }
 
-  // ---------- Multi-session DM & Group operations ----------
-
-  Future<void> createDmSession(String agentId, {String title = ''}) async {
+  Future<void> updateMessage(
+    String messageId, {
+    required String title,
+    required String body,
+    bool requeue = false,
+  }) async {
     final api = _api;
     final teamId = state.selectedTeamId;
     if (api == null || teamId == null) return;
-    final created = await api.createDMSession(teamId, agentId, title: title);
+    final updated = await api.updateMessage(
+      teamId,
+      messageId,
+      title: title,
+      body: body,
+      requeue: requeue,
+    );
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      messages: state.messages.map((m) => m.id == updated.id ? updated : m).toList(),
+      clearError: true,
+    );
+  }
+
+  Future<void> deleteMessage(String messageId) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    await api.deleteMessage(teamId, messageId);
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      messages: state.messages.where((m) => m.id != messageId).toList(),
+      clearError: true,
+    );
+  }
+
+  Future<void> createFeedback({
+    String? messageId,
+    String? fileId,
+    String? approvalId,
+    required String kind,
+    required String content,
+  }) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null || content.trim().isEmpty) return;
+    final fb = await api.createFeedback(
+      teamId,
+      messageId: messageId,
+      fileId: fileId,
+      approvalId: approvalId,
+      kind: kind,
+      content: content.trim(),
+    );
+    if (!ref.mounted) return;
+    if (messageId != null && messageId.isNotEmpty) {
+      final next = state.messages.map((m) {
+        if (m.id != messageId) return m;
+        return ChatMessage(
+          id: m.id,
+          teamId: m.teamId,
+          seq: m.seq,
+          groupId: m.groupId,
+          groupSessionId: m.groupSessionId,
+          dmSessionId: m.dmSessionId,
+          project: m.project,
+          senderType: m.senderType,
+          senderId: m.senderId,
+          senderName: m.senderName,
+          senderRole: m.senderRole,
+          targetType: m.targetType,
+          targetAgentIds: m.targetAgentIds,
+          targetRole: m.targetRole,
+          kind: m.kind,
+          title: m.title,
+          body: m.body,
+          fileIds: m.fileIds,
+          files: m.files,
+          parentId: m.parentId,
+          metadata: m.metadata,
+          deliveries: m.deliveries,
+          feedbacks: [...m.feedbacks, fb],
+          editedAt: m.editedAt,
+          createdAt: m.createdAt,
+        );
+      }).toList();
+      state = state.copyWith(messages: next);
+    }
+  }
+
+  Future<void> cancelRun(String runId) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    await api.cancelAgentRun(teamId, runId);
+    if (!ref.mounted) return;
+    await _loadTeamData(teamId, silent: true);
+  }
+
+  Future<void> deleteRun(String runId) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    await api.deleteAgentRun(teamId, runId);
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      runs: state.runs.where((r) => r.id != runId).toList(),
+    );
+  }
+
+  Future<void> clearRuns({String? agentId}) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    await api.clearAgentRuns(teamId, agentId: agentId);
+    if (!ref.mounted) return;
+    final remaining = state.runs
+        .where((r) => r.status == 'running' && (agentId == null || r.agentId == agentId))
+        .toList();
+    state = state.copyWith(
+      runs: agentId == null
+          ? state.runs.where((r) => r.status == 'running').toList()
+          : [...remaining, ...state.runs.where((r) => r.agentId != agentId)],
+    );
+  }
+
+  Future<void> loadMoreRuns() async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null || state.loadingMoreRuns || !state.runsHasMore) {
+      return;
+    }
+    state = state.copyWith(loadingMoreRuns: true);
+    try {
+      final more = await api.listAgentRuns(
+        teamId,
+        limit: 20,
+        offset: state.runs.length,
+      );
+      if (!ref.mounted) return;
+      final ids = state.runs.map((r) => r.id).toSet();
+      state = state.copyWith(
+        runs: [...state.runs, ...more.where((r) => !ids.contains(r.id))],
+        runsHasMore: more.length >= 20,
+        loadingMoreRuns: false,
+      );
+    } catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(loadingMoreRuns: false, error: e.toString());
+    }
+  }
+
+  Future<void> dispatchAgent(String agentId) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    await api.dispatchAgent(teamId, agentId);
+    if (!ref.mounted) return;
+    await _loadTeamData(teamId, silent: true);
+  }
+
+  Future<Agent?> rotateAgentToken(String agentId) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return null;
+    final updated = await api.rotateAgentToken(teamId, agentId);
+    if (!ref.mounted) return updated;
+    state = state.copyWith(
+      agents: state.agents.map((a) => a.id == updated.id ? updated : a).toList(),
+    );
+    return updated;
+  }
+
+  Future<void> patchAgent(String agentId, Map<String, dynamic> payload) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    final updated = await api.patchAgent(teamId, agentId, payload);
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      agents: state.agents.map((a) => a.id == updated.id ? updated : a).toList(),
+    );
+  }
+
+  Future<void> createRole({
+    required String name,
+    String description = '',
+    List<String> permissions = const [],
+  }) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    await api.createRole(
+      teamId,
+      name: name,
+      description: description,
+      permissions: permissions,
+    );
+    await _loadTeamData(teamId, silent: true);
+  }
+
+  Future<void> updateRole(
+    String roleId, {
+    required String name,
+    String description = '',
+    List<String> permissions = const [],
+  }) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    await api.updateRole(
+      teamId,
+      roleId,
+      name: name,
+      description: description,
+      permissions: permissions,
+    );
+    await _loadTeamData(teamId, silent: true);
+  }
+
+  Future<void> deleteRole(String roleId) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    await api.deleteRole(teamId, roleId);
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      roles: state.roles.where((r) => r.id != roleId).toList(),
+    );
+  }
+
+  // ---------- Multi-session DM & Group operations ----------
+
+  Future<void> createDmSession(
+    String agentId, {
+    String title = '',
+    String workingDir = '',
+    bool worktreeEnabled = false,
+  }) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    final created = await api.createDMSession(
+      teamId,
+      agentId,
+      title: title,
+      workingDir: workingDir,
+      worktreeEnabled: worktreeEnabled,
+    );
     if (!ref.mounted) return;
     final updated = [...state.dmSessions, created];
     state = state.copyWith(dmSessions: updated);
@@ -804,11 +1149,47 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
     await _loadTeamData(teamId, silent: true);
   }
 
+  Future<void> deleteApproval(String approvalId) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    await api.deleteApproval(teamId, approvalId);
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      approvals: state.approvals.where((a) => a.id != approvalId).toList(),
+    );
+  }
+
   Future<String> fetchRunLogs(String runId) async {
     final api = _api;
     final teamId = state.selectedTeamId;
     if (api == null || teamId == null) return '';
     return api.getRunLogs(teamId, runId);
+  }
+
+  Future<({String logs, List<RunLogChunk> entries})> fetchRunLogDetails(
+    String runId,
+  ) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) {
+      return (logs: '', entries: const <RunLogChunk>[]);
+    }
+    return api.getRunLogDetails(teamId, runId);
+  }
+
+  Future<List<Feedback>> fetchFileFeedbacks(String fileId) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return const [];
+    return api.listFeedbacks(teamId, fileId: fileId);
+  }
+
+  Future<List<int>> fetchFileBytes(String fileId) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return const [];
+    return api.getFileBytes(teamId, fileId);
   }
 
   // ---------- Teams / Projects / Groups / Agents / Files CRUD ----------
@@ -848,8 +1229,8 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
 
   Future<void> createProject({
     required String name,
+    String key = '',
     String description = '',
-    String workingDir = '',
   }) async {
     final api = _api;
     final teamId = state.selectedTeamId;
@@ -857,8 +1238,8 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
     final created = await api.createProject(
       teamId,
       name: name,
+      key: key,
       description: description,
-      workingDir: workingDir,
     );
     if (!ref.mounted) return;
     await _loadTeamData(teamId, silent: true);
@@ -870,7 +1251,6 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
     String projectId, {
     required String name,
     String description = '',
-    String workingDir = '',
   }) async {
     final api = _api;
     final teamId = state.selectedTeamId;
@@ -880,7 +1260,6 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
       projectId,
       name: name,
       description: description,
-      workingDir: workingDir,
     );
     if (!ref.mounted) return;
     await _loadTeamData(teamId, silent: true);
@@ -950,24 +1329,31 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
     await _loadTeamData(teamId, silent: true);
   }
 
-  Future<void> createAgent({
+  Future<Agent?> createAgent({
     required String name,
     required String role,
     String project = '',
     String description = '',
+    List<String> permissions = const [],
+    String approvalMode = 'auto',
+    String approverScope = 'human_or_agent',
   }) async {
     final api = _api;
     final teamId = state.selectedTeamId;
-    if (api == null || teamId == null) return;
-    await api.createAgent(
+    if (api == null || teamId == null) return null;
+    final created = await api.createAgent(
       teamId,
       name: name,
       role: role,
       project: project,
       description: description,
+      permissions: permissions,
+      approvalMode: approvalMode,
+      approverScope: approverScope,
     );
-    if (!ref.mounted) return;
+    if (!ref.mounted) return created;
     await _loadTeamData(teamId, silent: true);
+    return created;
   }
 
   Future<void> updateAgent(
@@ -1015,6 +1401,7 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
     required String name,
     required String content,
     String description = '',
+    String contentType = 'text/markdown',
   }) async {
     final api = _api;
     final teamId = state.selectedTeamId;
@@ -1024,9 +1411,40 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
       name: name,
       content: content,
       description: description,
+      contentType: contentType,
     );
     if (!ref.mounted) return;
     await _loadTeamData(teamId, silent: true);
+  }
+
+  Future<ArtifactFile?> uploadFile({
+    required String filename,
+    required List<int> bytes,
+    String description = '',
+    String contentType = 'application/octet-stream',
+  }) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return null;
+    final uploaded = await api.uploadFile(
+      teamId,
+      filename: filename,
+      bytes: bytes,
+      description: description,
+      contentType: contentType,
+    );
+    if (!ref.mounted) return uploaded;
+    state = state.copyWith(files: [uploaded, ...state.files.where((f) => f.id != uploaded.id)]);
+    return uploaded;
+  }
+
+  Future<void> searchFiles(String query) async {
+    final api = _api;
+    final teamId = state.selectedTeamId;
+    if (api == null || teamId == null) return;
+    final files = await api.listFiles(teamId, query: query);
+    if (!ref.mounted) return;
+    state = state.copyWith(files: files);
   }
 
   Future<void> deleteFile(String fileId) async {

@@ -95,3 +95,96 @@ class ATeamWebSocket {
     _cleanupSocket();
   }
 }
+
+typedef TerminalEventHandler = void Function(Map<String, dynamic> event);
+typedef TerminalStatusHandler = void Function(bool connected);
+
+/// WebSocket client for persistent agent terminals and generic local shells.
+class ATeamTerminalSocket {
+  ATeamTerminalSocket({
+    required this.profile,
+    required this.teamId,
+    this.agentId,
+    this.shellId,
+    required this.onEvent,
+    required this.onStatusChanged,
+  });
+
+  final ServerProfile profile;
+  final String teamId;
+  final String? agentId;
+  final String? shellId;
+  final TerminalEventHandler onEvent;
+  final TerminalStatusHandler onStatusChanged;
+
+  WebSocketChannel? _channel;
+  StreamSubscription<dynamic>? _sub;
+  bool _closed = false;
+
+  Uri _buildUri() {
+    final base = Uri.parse(profile.normalizedBaseUrl);
+    final wsScheme = base.scheme == 'https' ? 'wss' : 'ws';
+    final path = agentId != null && agentId!.isNotEmpty
+        ? '${base.path}/api/v1/teams/${Uri.encodeComponent(teamId)}/agents/${Uri.encodeComponent(agentId!)}/terminal'
+        : '${base.path}/api/v1/teams/${Uri.encodeComponent(teamId)}/terminal';
+    final query = <String, String>{
+      if (profile.token.trim().isNotEmpty) 'token': profile.token.trim(),
+      if (shellId != null && shellId!.isNotEmpty) 'shell': shellId!,
+    };
+    return base.replace(scheme: wsScheme, path: path, queryParameters: query);
+  }
+
+  void connect() {
+    if (_closed) return;
+    _cleanup();
+    try {
+      final channel = WebSocketChannel.connect(_buildUri());
+      _channel = channel;
+      onStatusChanged(true);
+      _sub = channel.stream.listen(
+        (raw) {
+          if (raw is! String) return;
+          try {
+            final parsed = jsonDecode(raw);
+            if (parsed is Map) {
+              onEvent(Map<String, dynamic>.from(parsed));
+            }
+          } catch (_) {
+            // ignore malformed frame
+          }
+        },
+        onError: (_) {
+          onStatusChanged(false);
+          _cleanup();
+        },
+        onDone: () {
+          onStatusChanged(false);
+          _cleanup();
+        },
+        cancelOnError: true,
+      );
+    } catch (_) {
+      onStatusChanged(false);
+    }
+  }
+
+  void send(Map<String, dynamic> message) {
+    try {
+      _channel?.sink.add(jsonEncode(message));
+    } catch (_) {
+      // ignore send on closed socket
+    }
+  }
+
+  void _cleanup() {
+    _sub?.cancel();
+    _sub = null;
+    _channel?.sink.close();
+    _channel = null;
+  }
+
+  void dispose() {
+    _closed = true;
+    _cleanup();
+  }
+}

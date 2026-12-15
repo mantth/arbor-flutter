@@ -5,6 +5,7 @@ import '../../core/theme.dart';
 import '../../models/models.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/workspace_provider.dart';
+import 'app_components.dart';
 
 Future<bool> showDeleteConfirmDialog(
   BuildContext context,
@@ -159,8 +160,8 @@ class _ProjectDialog extends ConsumerStatefulWidget {
 
 class _ProjectDialogState extends ConsumerState<_ProjectDialog> {
   late final TextEditingController _nameCtrl;
+  late final TextEditingController _keyCtrl;
   late final TextEditingController _descCtrl;
-  late final TextEditingController _dirCtrl;
   bool _saving = false;
   String? _error;
 
@@ -168,15 +169,15 @@ class _ProjectDialogState extends ConsumerState<_ProjectDialog> {
   void initState() {
     super.initState();
     _nameCtrl = TextEditingController(text: widget.editing?.name ?? '');
+    _keyCtrl = TextEditingController(text: widget.editing?.key ?? '');
     _descCtrl = TextEditingController(text: widget.editing?.description ?? '');
-    _dirCtrl = TextEditingController(text: widget.editing?.workingDir ?? '');
   }
 
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _keyCtrl.dispose();
     _descCtrl.dispose();
-    _dirCtrl.dispose();
     super.dispose();
   }
 
@@ -194,13 +195,12 @@ class _ProjectDialogState extends ConsumerState<_ProjectDialog> {
           widget.editing!.id,
           name: name,
           description: _descCtrl.text.trim(),
-          workingDir: _dirCtrl.text.trim(),
         );
       } else {
         await notifier.createProject(
           name: name,
+          key: _keyCtrl.text.trim(),
           description: _descCtrl.text.trim(),
-          workingDir: _dirCtrl.text.trim(),
         );
       }
       if (mounted) Navigator.of(context).pop();
@@ -226,12 +226,14 @@ class _ProjectDialogState extends ConsumerState<_ProjectDialog> {
             TextField(
               controller: _nameCtrl,
               autofocus: true,
-              decoration: InputDecoration(hintText: s.name),
+              decoration: InputDecoration(hintText: s.t('projectNamePlaceholder')),
             ),
             const SizedBox(height: 10),
             TextField(
-              controller: _dirCtrl,
-              decoration: InputDecoration(hintText: s.workingDir),
+              controller: _keyCtrl,
+              readOnly: widget.editing != null,
+              style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+              decoration: InputDecoration(hintText: s.t('projectKeyPlaceholder')),
             ),
             const SizedBox(height: 10),
             TextField(
@@ -399,6 +401,38 @@ class _ChatGroupDialogState extends ConsumerState<_ChatGroupDialog> {
         ),
       ),
       actions: [
+        if (widget.editing != null)
+          TextButton(
+            onPressed: _saving
+                ? null
+                : () async {
+                    final ok = await showAppConfirm(
+                      context,
+                      title: s.t('groupDelete'),
+                      message: s.t('groupDeleteConfirm', {'name': widget.editing!.name}),
+                      confirmLabel: s.t('dialogDelete'),
+                      cancelLabel: s.cancel,
+                      danger: true,
+                    );
+                    if (!ok) return;
+                    setState(() => _saving = true);
+                    try {
+                      await ref
+                          .read(workspaceProvider.notifier)
+                          .deleteChatGroup(widget.editing!.id);
+                      if (!context.mounted) return;
+                      Navigator.of(context).pop();
+                    } catch (e) {
+                      if (mounted) {
+                        setState(() {
+                          _saving = false;
+                          _error = e.toString();
+                        });
+                      }
+                    }
+                  },
+            child: Text(s.t('groupDelete'), style: TextStyle(color: c.rose)),
+          ),
         TextButton(
           onPressed: _saving ? null : () => Navigator.of(context).pop(),
           child: Text(s.cancel),

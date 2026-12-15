@@ -134,11 +134,13 @@ class RunLogTimeline extends StatelessWidget {
     required this.chunks,
     required this.strings,
     this.compact = false,
+    this.dark = false,
   });
 
   final List<RunLogChunk> chunks;
   final S strings;
   final bool compact;
+  final bool dark;
 
   @override
   Widget build(BuildContext context) {
@@ -154,7 +156,7 @@ class RunLogTimeline extends StatelessWidget {
       children: [
         for (var i = 0; i < visible.length; i++) ...[
           if (i > 0) const SizedBox(height: 6),
-          _TimelineRow(item: visible[i], strings: strings),
+          _TimelineRow(item: visible[i], strings: strings, dark: dark),
         ],
       ],
     );
@@ -162,10 +164,11 @@ class RunLogTimeline extends StatelessWidget {
 }
 
 class _TimelineRow extends StatefulWidget {
-  const _TimelineRow({required this.item, required this.strings});
+  const _TimelineRow({required this.item, required this.strings, this.dark = false});
 
   final _TimelineItem item;
   final S strings;
+  final bool dark;
 
   @override
   State<_TimelineRow> createState() => _TimelineRowState();
@@ -185,7 +188,11 @@ class _TimelineRowState extends State<_TimelineRow> {
 
   @override
   Widget build(BuildContext context) {
-    final c = ATeamColors.of(context);
+    final base = ATeamColors.of(context);
+    final isDark = widget.dark || Theme.of(context).brightness == Brightness.dark;
+    final c = isDark
+        ? ATeamColors.dark
+        : base;
     final item = widget.item;
 
     if (item.type == 'tool') {

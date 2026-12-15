@@ -10,6 +10,11 @@ const _kLangKey = 'ateam.lang';
 const _kThemeKey = 'ateam.theme';
 const _kServersKey = 'ateam.servers';
 const _kActiveServerKey = 'ateam.active_server_id';
+const _kSendShortcutKey = 'ateam.send_shortcut';
+const _kPageSizeKey = 'ateam.page_size';
+const _kActorNameKey = 'ateam.actor_name';
+const _kDisabledPanelsKey = 'ateam.sidebar_disabled_panels';
+const _kLeftSidebarWidthKey = 'ateam.left_sidebar_width';
 
 final sharedPreferencesProvider = Provider<SharedPreferences>(
   (ref) => throw UnimplementedError('sharedPreferencesProvider must be overridden'),
@@ -19,15 +24,40 @@ class AppSettings {
   const AppSettings({
     this.lang = AppLang.zh,
     this.themeMode = ThemeMode.system,
+    this.sendShortcut = 'enter',
+    this.messagePageSize = 30,
+    this.actorName = '',
+    this.disabledSidebarPanels = const [],
+    this.leftSidebarWidth = 272,
   });
 
   final AppLang lang;
   final ThemeMode themeMode;
+  final String sendShortcut;
+  final int messagePageSize;
+  final String actorName;
+  final List<String> disabledSidebarPanels;
+  final double leftSidebarWidth;
 
-  AppSettings copyWith({AppLang? lang, ThemeMode? themeMode}) {
+  bool get sendOnEnter => sendShortcut != 'ctrl_enter';
+
+  AppSettings copyWith({
+    AppLang? lang,
+    ThemeMode? themeMode,
+    String? sendShortcut,
+    int? messagePageSize,
+    String? actorName,
+    List<String>? disabledSidebarPanels,
+    double? leftSidebarWidth,
+  }) {
     return AppSettings(
       lang: lang ?? this.lang,
       themeMode: themeMode ?? this.themeMode,
+      sendShortcut: sendShortcut ?? this.sendShortcut,
+      messagePageSize: messagePageSize ?? this.messagePageSize,
+      actorName: actorName ?? this.actorName,
+      disabledSidebarPanels: disabledSidebarPanels ?? this.disabledSidebarPanels,
+      leftSidebarWidth: leftSidebarWidth ?? this.leftSidebarWidth,
     );
   }
 }
@@ -38,6 +68,9 @@ class AppSettingsNotifier extends Notifier<AppSettings> {
     final prefs = ref.watch(sharedPreferencesProvider);
     final rawLang = prefs.getString(_kLangKey);
     final rawTheme = prefs.getString(_kThemeKey);
+    final pageSize = prefs.getInt(_kPageSizeKey) ?? 30;
+    final rawPanels = prefs.getStringList(_kDisabledPanelsKey) ?? const <String>[];
+    final width = prefs.getDouble(_kLeftSidebarWidthKey) ?? 272;
     return AppSettings(
       lang: rawLang == 'en' ? AppLang.en : AppLang.zh,
       themeMode: switch (rawTheme) {
@@ -45,6 +78,13 @@ class AppSettingsNotifier extends Notifier<AppSettings> {
         'dark' => ThemeMode.dark,
         _ => ThemeMode.system,
       },
+      sendShortcut: prefs.getString(_kSendShortcutKey) == 'ctrl_enter'
+          ? 'ctrl_enter'
+          : 'enter',
+      messagePageSize: const [20, 30, 50, 80].contains(pageSize) ? pageSize : 30,
+      actorName: prefs.getString(_kActorNameKey) ?? '',
+      disabledSidebarPanels: rawPanels,
+      leftSidebarWidth: width.clamp(220, 480).toDouble(),
     );
   }
 
@@ -75,6 +115,44 @@ class AppSettingsNotifier extends Notifier<AppSettings> {
       ThemeMode.dark => ThemeMode.system,
     };
     return setThemeMode(next);
+  }
+
+  Future<void> setSendShortcut(String value) async {
+    state = state.copyWith(sendShortcut: value);
+    await ref.read(sharedPreferencesProvider).setString(_kSendShortcutKey, value);
+  }
+
+  Future<void> setMessagePageSize(int size) async {
+    if (!const [20, 30, 50, 80].contains(size)) return;
+    state = state.copyWith(messagePageSize: size);
+    await ref.read(sharedPreferencesProvider).setInt(_kPageSizeKey, size);
+  }
+
+  Future<void> setActorName(String name) async {
+    state = state.copyWith(actorName: name);
+    await ref.read(sharedPreferencesProvider).setString(_kActorNameKey, name);
+  }
+
+  Future<void> setSidebarPanelEnabled(String panelId, bool enabled) async {
+    final next = [...state.disabledSidebarPanels];
+    if (enabled) {
+      next.remove(panelId);
+    } else if (!next.contains(panelId)) {
+      next.add(panelId);
+    }
+    state = state.copyWith(disabledSidebarPanels: next);
+    await ref.read(sharedPreferencesProvider).setStringList(_kDisabledPanelsKey, next);
+  }
+
+  Future<void> showAllSidebarPanels() async {
+    state = state.copyWith(disabledSidebarPanels: const []);
+    await ref.read(sharedPreferencesProvider).setStringList(_kDisabledPanelsKey, const []);
+  }
+
+  Future<void> setLeftSidebarWidth(double width) async {
+    final clamped = width.clamp(220, 480).toDouble();
+    state = state.copyWith(leftSidebarWidth: clamped);
+    await ref.read(sharedPreferencesProvider).setDouble(_kLeftSidebarWidthKey, clamped);
   }
 }
 
@@ -185,5 +263,6 @@ final serverStoreProvider =
 final ateamApiProvider = Provider<ATeamApi?>((ref) {
   final profile = ref.watch(serverStoreProvider.select((s) => s.activeProfile));
   if (profile == null) return null;
-  return ATeamApi(profile);
+  final actorName = ref.read(appSettingsProvider).actorName;
+  return ATeamApi(profile, actorName: actorName);
 });
