@@ -203,7 +203,7 @@ class _CodeDocViewerState extends ConsumerState<CodeDocViewer> {
           const SizedBox(width: 5),
           Text(
             kind.language,
-            style: TextStyle(fontSize: 10.5, fontFamily: 'monospace', color: c.textMuted),
+            style: TextStyle(fontSize: 10.5, fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, color: c.textMuted),
           ),
           const Spacer(),
           if (kind.isMarkdown) ...[
@@ -257,7 +257,7 @@ class _CodeDocViewerState extends ConsumerState<CodeDocViewer> {
             language: kind.language == 'plaintext' ? null : kind.language,
             theme: highlightTheme,
             padding: const EdgeInsets.all(6),
-            textStyle: const TextStyle(fontFamily: 'monospace', fontSize: 11.5, height: 1.5),
+            textStyle: const TextStyle(fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, fontSize: 11.5, height: 1.5),
           ),
         ),
       );

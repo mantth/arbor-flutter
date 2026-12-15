@@ -112,7 +112,7 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
                         ),
                         child: SelectableText(
                           updated.token,
-                          style: const TextStyle(fontFamily: 'monospace', fontSize: 11.5),
+                          style: const TextStyle(fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, fontSize: 11.5),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -233,7 +233,8 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              fontFamily: 'monospace',
+                              fontFamily: ATeamFonts.mono,
+                              fontFamilyFallback: ATeamFonts.monoFallback,
                               color: c.textPrimary,
                             ),
                           ),
@@ -312,7 +313,8 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 10,
-                            fontFamily: 'monospace',
+                            fontFamily: ATeamFonts.mono,
+                            fontFamilyFallback: ATeamFonts.monoFallback,
                             color: c.textMuted,
                           ),
                         ),
@@ -383,7 +385,8 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            fontFamily: 'monospace',
+                            fontFamily: ATeamFonts.mono,
+                            fontFamilyFallback: ATeamFonts.monoFallback,
                             color: c.textPrimary,
                           ),
                         ),
@@ -414,7 +417,8 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            fontFamily: 'monospace',
+                            fontFamily: ATeamFonts.mono,
+                            fontFamilyFallback: ATeamFonts.monoFallback,
                             color: c.textPrimary,
                           ),
                         ),

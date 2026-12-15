@@ -232,7 +232,7 @@ class _ProjectDialogState extends ConsumerState<_ProjectDialog> {
             TextField(
               controller: _keyCtrl,
               readOnly: widget.editing != null,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+              style: const TextStyle(fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, fontSize: 12),
               decoration: InputDecoration(hintText: s.t('projectKeyPlaceholder')),
             ),
             const SizedBox(height: 10),

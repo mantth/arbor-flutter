@@ -157,7 +157,7 @@ class _AgentFormDialogState extends ConsumerState<_AgentFormDialog> {
                     ),
                     child: SelectableText(
                       agent.token,
-                      style: const TextStyle(fontFamily: 'monospace', fontSize: 11.5),
+                      style: const TextStyle(fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, fontSize: 11.5),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -618,7 +618,8 @@ class _AgentRuntimeDialogState extends ConsumerState<_AgentRuntimeDialog> {
                                     : s.t('notFound'),
                                 style: TextStyle(
                                   fontSize: 10,
-                                  fontFamily: 'monospace',
+                                  fontFamily: ATeamFonts.mono,
+                                  fontFamilyFallback: ATeamFonts.monoFallback,
                                   color: c.textMuted,
                                 ),
                               ),
@@ -655,7 +656,7 @@ class _AgentRuntimeDialogState extends ConsumerState<_AgentRuntimeDialog> {
                 const SizedBox(height: 8),
                 TextField(
                   controller: _dirCtrl,
-                  style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                  style: const TextStyle(fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, fontSize: 12),
                   decoration: InputDecoration(hintText: s.workingDir),
                 ),
                 const SizedBox(height: 8),
@@ -678,7 +679,7 @@ class _AgentRuntimeDialogState extends ConsumerState<_AgentRuntimeDialog> {
                       child: TextField(
                         controller: _envCtrl,
                         maxLines: 2,
-                        style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+                        style: const TextStyle(fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, fontSize: 11),
                         decoration: const InputDecoration(hintText: 'ENV=VALUE'),
                       ),
                     ),
@@ -896,7 +897,8 @@ class _AgentAccessDialogState extends ConsumerState<_AgentAccessDialog> {
                                 child: SelectableText(
                                   active.content,
                                   style: TextStyle(
-                                    fontFamily: 'monospace',
+                                    fontFamily: ATeamFonts.mono,
+                                    fontFamilyFallback: ATeamFonts.monoFallback,
                                     fontSize: 11,
                                     height: 1.45,
                                     color: c.textPrimary,
@@ -1075,7 +1077,8 @@ class _RolesManagerDialogState extends ConsumerState<_RolesManagerDialog> {
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
-                                    fontFamily: 'monospace',
+                                    fontFamily: ATeamFonts.mono,
+                                    fontFamilyFallback: ATeamFonts.monoFallback,
                                     color: c.textPrimary,
                                   ),
                                 ),

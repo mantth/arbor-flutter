@@ -268,7 +268,8 @@ class _ApprovalsViewState extends ConsumerState<ApprovalsView> {
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
-                                    fontFamily: 'monospace',
+                                    fontFamily: ATeamFonts.mono,
+                                    fontFamilyFallback: ATeamFonts.monoFallback,
                                     color: c.textPrimary,
                                   ),
                                 ),
@@ -278,7 +279,8 @@ class _ApprovalsViewState extends ConsumerState<ApprovalsView> {
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
-                                    fontFamily: 'monospace',
+                                    fontFamily: ATeamFonts.mono,
+                                    fontFamilyFallback: ATeamFonts.monoFallback,
                                     color: c.textPrimary,
                                   ),
                                 ),
@@ -372,7 +374,8 @@ class _ApprovalsViewState extends ConsumerState<ApprovalsView> {
                                                         '${f.name} v${f.version}',
                                                         style: TextStyle(
                                                           fontSize: 11,
-                                                          fontFamily: 'monospace',
+                                                          fontFamily: ATeamFonts.mono,
+                                                          fontFamilyFallback: ATeamFonts.monoFallback,
                                                           color: c.textPrimary,
                                                         ),
                                                       ),

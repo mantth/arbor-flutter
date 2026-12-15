@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'fonts.dart';
+
+export 'fonts.dart';
+
 /// Design tokens aligned 1:1 with ATeam Web (`frontend/src/index.css`).
 /// Neutral low-chroma surfaces + soft steel blue accent (`#5272A2`).
 class ATeamColors extends ThemeExtension<ATeamColors> {
@@ -159,6 +163,8 @@ class ATeamTheme {
       useMaterial3: true,
       brightness: Brightness.light,
       colorScheme: scheme,
+      fontFamily: ATeamFonts.uiFamily,
+      fontFamilyFallback: ATeamFonts.uiFallback,
       scaffoldBackgroundColor: c.canvas,
       dividerColor: c.border,
       extensions: const [ATeamColors.light],
@@ -182,7 +188,12 @@ class ATeamTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: c.textPrimary,
-        contentTextStyle: TextStyle(color: c.surface, fontSize: 12),
+        contentTextStyle: TextStyle(
+          color: c.surface,
+          fontSize: 12,
+          fontFamily: ATeamFonts.uiFamily,
+          fontFamilyFallback: ATeamFonts.uiFallback,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
       dividerTheme: DividerThemeData(color: c.border, thickness: 1, space: 1),
@@ -261,6 +272,8 @@ class ATeamTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: scheme,
+      fontFamily: ATeamFonts.uiFamily,
+      fontFamilyFallback: ATeamFonts.uiFallback,
       scaffoldBackgroundColor: c.canvas,
       dividerColor: c.border,
       extensions: const [ATeamColors.dark],
@@ -284,7 +297,12 @@ class ATeamTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: c.textPrimary,
-        contentTextStyle: TextStyle(color: c.surface, fontSize: 12),
+        contentTextStyle: TextStyle(
+          color: c.surface,
+          fontSize: 12,
+          fontFamily: ATeamFonts.uiFamily,
+          fontFamilyFallback: ATeamFonts.uiFallback,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
       dividerTheme: DividerThemeData(color: c.border, thickness: 1, space: 1),

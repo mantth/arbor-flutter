@@ -87,7 +87,8 @@ class ChatTargetSheet extends ConsumerWidget {
                             trailingText,
                             style: TextStyle(
                               fontSize: 10.5,
-                              fontFamily: 'monospace',
+                              fontFamily: ATeamFonts.mono,
+                              fontFamilyFallback: ATeamFonts.monoFallback,
                               color: c.textMuted,
                             ),
                           ),

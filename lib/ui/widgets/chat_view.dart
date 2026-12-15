@@ -253,7 +253,8 @@ class _ChatViewState extends ConsumerState<ChatView> {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 11.5,
-                                    fontFamily: 'monospace',
+                                    fontFamily: ATeamFonts.mono,
+                                    fontFamilyFallback: ATeamFonts.monoFallback,
                                     color: c.textPrimary,
                                   ),
                                 ),
@@ -2140,7 +2141,7 @@ class _MessageItem extends StatelessWidget {
                                           f.name,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(fontSize: 10.5, fontFamily: 'monospace', color: c.textPrimary),
+                                          style: TextStyle(fontSize: 10.5, fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, color: c.textPrimary),
                                         ),
                                       ),
                                       const SizedBox(width: 4),

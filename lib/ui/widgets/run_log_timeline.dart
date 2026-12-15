@@ -273,7 +273,8 @@ class _TimelineRowState extends State<_TimelineRow> {
                     if (item.rawOutput != null) _formatJson(item.rawOutput),
                   ].join('\n---\n'),
                   style: TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: ATeamFonts.mono,
+                    fontFamilyFallback: ATeamFonts.monoFallback,
                     fontSize: 11,
                     color: c.textSecondary,
                   ),
@@ -320,7 +321,8 @@ class _TimelineRowState extends State<_TimelineRow> {
       return Text(
         item.text,
         style: TextStyle(
-          fontFamily: 'monospace',
+          fontFamily: ATeamFonts.mono,
+          fontFamilyFallback: ATeamFonts.monoFallback,
           fontSize: 11,
           color: c.rose,
         ),

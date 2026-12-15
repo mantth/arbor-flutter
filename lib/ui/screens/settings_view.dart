@@ -414,7 +414,8 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
                                               fontSize: 10.5,
-                                              fontFamily: 'monospace',
+                                              fontFamily: ATeamFonts.mono,
+                                              fontFamilyFallback: ATeamFonts.monoFallback,
                                               color: c.textMuted,
                                             ),
                                           ),
@@ -477,7 +478,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                                 ),
                                 child: SelectableText(
                                   _mcp!.mcpUrl,
-                                  style: TextStyle(fontSize: 11.5, fontFamily: 'monospace', color: c.textSecondary),
+                                  style: TextStyle(fontSize: 11.5, fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, color: c.textSecondary),
                                 ),
                               ),
                             segmented(
@@ -739,7 +740,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                                               Text(rt.label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: c.textPrimary)),
                                               Text(
                                                 rt.available ? (rt.version.isNotEmpty ? rt.version : rt.binaryPath) : s.t('notFound'),
-                                                style: TextStyle(fontSize: 10, fontFamily: 'monospace', color: c.textMuted),
+                                                style: TextStyle(fontSize: 10, fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, color: c.textMuted),
                                               ),
                                             ],
                                           ),
@@ -798,7 +799,8 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 11.5,
-              fontFamily: 'monospace',
+              fontFamily: ATeamFonts.mono,
+              fontFamilyFallback: ATeamFonts.monoFallback,
               fontWeight: FontWeight.w600,
               color: ok == false ? c.rose : c.textPrimary,
             ),

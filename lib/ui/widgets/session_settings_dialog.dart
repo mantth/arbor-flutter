@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/fonts.dart';
 import '../../models/models.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/workspace_provider.dart';
@@ -119,7 +120,9 @@ class _SessionSettingsDialogState
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 12,
-                        fontFamily: sid.isEmpty ? null : 'monospace',
+                        fontFamily: sid.isEmpty ? null : ATeamFonts.mono,
+                        fontFamilyFallback:
+                            sid.isEmpty ? null : ATeamFonts.monoFallback,
                         color: cs.onSurfaceVariant,
                       ),
                     ),

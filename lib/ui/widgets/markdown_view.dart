@@ -46,7 +46,8 @@ class _CodeBlockBuilder extends MarkdownElementBuilder {
           theme: dark ? atomOneDarkTheme : githubTheme,
           padding: const EdgeInsets.all(10),
           textStyle: const TextStyle(
-            fontFamily: 'monospace',
+            fontFamily: ATeamFonts.mono,
+            fontFamilyFallback: ATeamFonts.monoFallback,
             fontSize: 11.5,
             height: 1.5,
           ),
@@ -82,7 +83,8 @@ class MarkdownView extends StatelessWidget {
         h2: TextStyle(fontSize: fontSize + 3, fontWeight: FontWeight.w700, color: c.textPrimary),
         h3: TextStyle(fontSize: fontSize + 1, fontWeight: FontWeight.w600, color: c.textPrimary),
         code: TextStyle(
-          fontFamily: 'monospace',
+          fontFamily: ATeamFonts.mono,
+          fontFamilyFallback: ATeamFonts.monoFallback,
           fontSize: fontSize - 1.5,
           color: c.textPrimary,
           backgroundColor: c.controlBg,

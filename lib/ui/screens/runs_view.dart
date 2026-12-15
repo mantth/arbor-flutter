@@ -312,7 +312,8 @@ class _RunsViewState extends ConsumerState<RunsView> {
                             ? SelectableText(
                                 raw.isEmpty ? s.t('runLogNoOutput') : raw,
                                 style: const TextStyle(
-                                  fontFamily: 'monospace',
+                                  fontFamily: ATeamFonts.mono,
+                                  fontFamilyFallback: ATeamFonts.monoFallback,
                                   fontSize: 11,
                                   height: 1.5,
                                   color: Color(0xFFE5E7EB),

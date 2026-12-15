@@ -129,7 +129,8 @@ class ProjectsView extends ConsumerWidget {
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
                                               fontSize: 10,
-                                              fontFamily: 'monospace',
+                                              fontFamily: ATeamFonts.mono,
+                                              fontFamilyFallback: ATeamFonts.monoFallback,
                                               color: c.textMuted,
                                             ),
                                           ),

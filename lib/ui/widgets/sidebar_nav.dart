@@ -342,7 +342,8 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
                       '${team.agentCount}',
                       style: TextStyle(
                         fontSize: 10.5,
-                        fontFamily: 'monospace',
+                        fontFamily: ATeamFonts.mono,
+                        fontFamilyFallback: ATeamFonts.monoFallback,
                         color: c.textMuted,
                       ),
                     ),
@@ -574,7 +575,8 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
                     '${project.agentCount}',
                     style: TextStyle(
                       fontSize: 10,
-                      fontFamily: 'monospace',
+                      fontFamily: ATeamFonts.mono,
+                      fontFamilyFallback: ATeamFonts.monoFallback,
                       color: c.textMuted,
                     ),
                   ),
