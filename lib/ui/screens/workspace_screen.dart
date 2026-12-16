@@ -65,6 +65,91 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
     );
   }
 
+  Widget _buildProjectHeader(BuildContext context, {Widget? leadingMenuButton}) {
+    final ws = ref.watch(workspaceProvider);
+    final s = ref.watch(stringsProvider);
+    final notifier = ref.read(workspaceProvider.notifier);
+    final c = ArborColors.of(context);
+    final width = MediaQuery.sizeOf(context).width;
+    final compact = width < 700;
+    final team = ws.selectedTeam;
+    final activeProjectKey = ws.activeProjectKey.isNotEmpty
+        ? ws.activeProjectKey
+        : (ws.projects.isNotEmpty ? ws.projects.first.key : '');
+    final switcher = ws.projects.isEmpty
+        ? null
+        : _ProjectSwitcher(
+            projects: ws.projects,
+            activeKey: activeProjectKey,
+            fullWidth: compact,
+            onSelected: (key) => notifier.selectProject(key),
+          );
+    final title = team?.name.isNotEmpty == true
+        ? team!.name
+        : s.t('selectOrCreateTeam');
+
+    return Container(
+      color: c.surface,
+      padding: EdgeInsets.fromLTRB(compact ? 12 : 24, 10, compact ? 12 : 24, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              if (leadingMenuButton != null) ...[
+                leadingMenuButton,
+                const SizedBox(width: 8),
+              ],
+              Expanded(
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: compact ? 14 : 15,
+                          fontWeight: FontWeight.w700,
+                          color: c.textPrimary,
+                        ),
+                      ),
+                    ),
+                    if (!compact && switcher != null) ...[
+                      const SizedBox(width: 10),
+                      switcher,
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              AppIconButton(
+                icon: Icons.refresh_rounded,
+                tooltip: s.refresh,
+                onTap: () => notifier.refreshAll(),
+              ),
+            ],
+          ),
+          if (compact && switcher != null) ...[
+            const SizedBox(height: 8),
+            switcher,
+          ],
+          if (team != null &&
+              team.description.trim().isNotEmpty &&
+              !compact) ...[
+            const SizedBox(height: 2),
+            Text(
+              team.description.trim(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 11.5, color: c.textSecondary),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ws = ref.watch(workspaceProvider);
@@ -81,7 +166,6 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
 
         Widget buildChatArea(Widget? menuButton) {
           final chat = ChatView(
-            leadingMenuButton: menuButton,
             onToggleSidebar: () {
               if (isWide) {
                 setState(() => _rightOpen = !_rightOpen);
@@ -90,54 +174,77 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
               }
             },
           );
+          final chatCard = ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: ColoredBox(color: c.surface, child: chat),
+          );
+          final contentPadding = isDesktop
+              ? const EdgeInsets.fromLTRB(24, 12, 24, 12)
+              : const EdgeInsets.all(8);
+          Widget body;
           if (isDesktop && isWide) {
-            return Row(
-              children: [
-                Expanded(child: chat),
-                RightSidebar(
-                  open: _rightOpen,
-                  activePanelId: _activePanelId,
-                  onOpenPanel: (id) => _openSidebarPanel(id),
-                  onClose: () => setState(() => _rightOpen = false),
-                  onExpand: () => setState(() => _rightOpen = true),
-                  requestedAgentId: _rightRequestedAgentId,
-                ),
-              ],
+            body = Padding(
+              padding: contentPadding,
+              child: Row(
+                children: [
+                  Expanded(child: chatCard),
+                  RightSidebar(
+                    open: _rightOpen,
+                    activePanelId: _activePanelId,
+                    onOpenPanel: (id) => _openSidebarPanel(id),
+                    onClose: () => setState(() => _rightOpen = false),
+                    onExpand: () => setState(() => _rightOpen = true),
+                    requestedAgentId: _rightRequestedAgentId,
+                  ),
+                ],
+              ),
             );
-          }
-          return Stack(
-            children: [
-              Positioned.fill(child: chat),
-              if (_rightOverlay && !isWide)
-                Positioned.fill(
-                  child: Stack(
-                    children: [
-                      ModalBarrier(
-                        color: Colors.black.withValues(alpha: 0.4),
-                        dismissible: true,
-                        onDismiss: () => setState(() => _rightOverlay = false),
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: Material(
-                          color: c.surface,
-                          child: SizedBox(
-                            width: (constraints.maxWidth * 0.92).clamp(0, 520),
-                            height: double.infinity,
-                            child: RightSidebar(
-                              open: true,
-                              activePanelId: _activePanelId,
-                              onOpenPanel: (id) => _openSidebarPanel(id),
-                              onClose: () => setState(() => _rightOverlay = false),
-                              onExpand: () => setState(() => _rightOverlay = true),
-                              requestedAgentId: _rightRequestedAgentId,
+          } else {
+            body = Padding(
+              padding: contentPadding,
+              child: Stack(
+                children: [
+                  Positioned.fill(child: chatCard),
+                  if (_rightOverlay && !isWide)
+                    Positioned.fill(
+                      child: Stack(
+                        children: [
+                          ModalBarrier(
+                            color: Colors.black.withValues(alpha: 0.4),
+                            dismissible: true,
+                            onDismiss: () => setState(() => _rightOverlay = false),
+                          ),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: Material(
+                              color: c.surface,
+                              borderRadius: BorderRadius.circular(16),
+                              clipBehavior: Clip.antiAlias,
+                              child: SizedBox(
+                                width: (constraints.maxWidth * 0.92).clamp(0, 520),
+                                height: double.infinity,
+                                child: RightSidebar(
+                                  open: true,
+                                  activePanelId: _activePanelId,
+                                  onOpenPanel: (id) => _openSidebarPanel(id),
+                                  onClose: () => setState(() => _rightOverlay = false),
+                                  onExpand: () => setState(() => _rightOverlay = true),
+                                  requestedAgentId: _rightRequestedAgentId,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
+                    ),
+                ],
+              ),
+            );
+          }
+          return Column(
+            children: [
+              _buildProjectHeader(context, leadingMenuButton: menuButton),
+              Expanded(child: body),
             ],
           );
         }
@@ -371,6 +478,171 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
   }
 }
 
+class _ProjectSwitcher extends StatefulWidget {
+  const _ProjectSwitcher({
+    required this.projects,
+    required this.activeKey,
+    required this.onSelected,
+    this.fullWidth = false,
+  });
+
+  final List<Project> projects;
+  final String activeKey;
+  final ValueChanged<String> onSelected;
+  final bool fullWidth;
+
+  @override
+  State<_ProjectSwitcher> createState() => _ProjectSwitcherState();
+}
+
+class _ProjectSwitcherState extends State<_ProjectSwitcher> {
+  final GlobalKey _anchorKey = GlobalKey();
+  bool _hovered = false;
+
+  Project? get _activeProject {
+    for (final p in widget.projects) {
+      if (p.key == widget.activeKey) return p;
+    }
+    return widget.projects.isNotEmpty ? widget.projects.first : null;
+  }
+
+  Future<void> _showProjects() async {
+    final c = ArborColors.of(context);
+    final anchorContext = _anchorKey.currentContext;
+    final overlayContext = Overlay.of(context).context;
+    if (anchorContext == null) return;
+    final box = anchorContext.findRenderObject() as RenderBox;
+    final overlayBox = overlayContext.findRenderObject() as RenderBox;
+    final topLeft = box.localToGlobal(Offset.zero, ancestor: overlayBox);
+    final overlaySize = overlayBox.size;
+    final menuWidth = box.size.width < 180 ? 180.0 : box.size.width;
+    final maxLeft =
+        (overlaySize.width - menuWidth - 8).clamp(4.0, double.infinity).toDouble();
+    final left = topLeft.dx.clamp(4.0, maxLeft).toDouble();
+    final position = RelativeRect.fromLTRB(
+      left,
+      topLeft.dy + box.size.height + 6,
+      overlaySize.width - left - menuWidth,
+      0,
+    );
+    final selected = await showMenu<String>(
+      context: context,
+      position: position,
+      color: c.surface,
+      elevation: 12,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      constraints: BoxConstraints.tightFor(width: menuWidth),
+      items: [
+        for (final project in widget.projects)
+          PopupMenuItem<String>(
+            value: project.key,
+            height: 34,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              decoration: BoxDecoration(
+                color: project.key == widget.activeKey
+                    ? c.accentSoft
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      project.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: project.key == widget.activeKey
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                        color: project.key == widget.activeKey
+                            ? c.accentSoftText
+                            : c.textSecondary,
+                      ),
+                    ),
+                  ),
+                  if (project.key == widget.activeKey) ...[
+                    const SizedBox(width: 6),
+                    Icon(Icons.check_rounded, size: 13, color: c.accentSoftText),
+                  ],
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+    if (!mounted || selected == null) return;
+    widget.onSelected(selected);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ArborColors.of(context);
+    final active = _activeProject;
+    final trigger = Material(
+      color: _hovered ? c.subtleHover : c.controlBg,
+      borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: _showProjects,
+        onHover: (value) {
+          if (_hovered != value) setState(() => _hovered = value);
+        },
+        hoverColor: Colors.transparent,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          child: Row(
+            mainAxisSize:
+                widget.fullWidth ? MainAxisSize.max : MainAxisSize.min,
+            children: [
+              Icon(Icons.folder_outlined, size: 12, color: c.textMuted),
+              const SizedBox(width: 6),
+              if (widget.fullWidth)
+                Expanded(
+                  child: Text(
+                    active?.name ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500,
+                      color: c.textPrimary,
+                    ),
+                  ),
+                )
+              else
+                Flexible(
+                  child: Text(
+                    active?.name ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500,
+                      color: c.textPrimary,
+                    ),
+                  ),
+                ),
+              const SizedBox(width: 4),
+              Icon(Icons.keyboard_arrow_down_rounded, size: 12, color: c.textMuted),
+            ],
+          ),
+        ),
+      ),
+    );
+    return KeyedSubtree(
+      key: _anchorKey,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: widget.fullWidth ? double.infinity : 220),
+        child: trigger,
+      ),
+    );
+  }
+}
+
 class _CollapsedRail extends ConsumerWidget {
   const _CollapsedRail({
     required this.onExpand,
@@ -459,7 +731,7 @@ class _CollapsedRail extends ConsumerWidget {
           ),
           _RailTab(
             icon: Icons.smart_toy_outlined,
-            tooltip: s.members,
+            tooltip: s.t('navAgents'),
             selected: ws.activeTab == WorkspaceTab.agents,
             onTap: () => notifier.setTab(WorkspaceTab.agents),
           ),

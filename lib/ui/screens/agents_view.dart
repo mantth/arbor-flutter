@@ -201,10 +201,12 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
           child: child,
         );
 
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final horizontalPad = screenWidth < 768 ? 12.0 : 24.0;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+      padding: EdgeInsets.fromLTRB(16, 16, horizontalPad, 24),
       child: AppCard(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -651,6 +653,8 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
     final ws = ref.watch(workspaceProvider);
     final notifier = ref.read(workspaceProvider.notifier);
     final c = ArborColors.of(context);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final horizontalPad = screenWidth < 768 ? 12.0 : 24.0;
     final query = _query.trim().toLowerCase();
     final visibleAgents = ws.agents.where((a) {
       if (query.isEmpty) return true;
@@ -665,7 +669,7 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
         (visibleAgents.isNotEmpty ? visibleAgents.first : null);
 
     final listPane = AppCard(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -705,6 +709,8 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
                 prefixIcon: Icon(Icons.search_rounded, size: 15, color: c.textMuted),
                 prefixIconConstraints: const BoxConstraints(minWidth: 30),
                 contentPadding: const EdgeInsets.symmetric(vertical: 5),
+                filled: true,
+                fillColor: c.controlBg,
               ),
             ),
           ),
@@ -730,7 +736,7 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
                           borderRadius: BorderRadius.circular(AppRadius.lg),
                           onTap: () => setState(() => _selectedAgentId = agent.id),
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                             child: Row(
                               children: [
                                 AgentAvatar(
@@ -852,7 +858,7 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
               children: [
                 if (_error != null && _error!.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                    padding: EdgeInsets.fromLTRB(horizontalPad, 4, horizontalPad, 0),
                     child: ErrorBanner(
                       message: _error!,
                       onDismiss: () => setState(() => _error = null),
@@ -869,7 +875,7 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
                             SizedBox(
                               width: 300,
                               child: Padding(
-                                padding: const EdgeInsets.fromLTRB(12, 12, 0, 16),
+                                padding: EdgeInsets.fromLTRB(horizontalPad, 16, 0, 20),
                                 child: listPane,
                               ),
                             ),
@@ -887,7 +893,7 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
                       return Column(
                         children: [
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                            padding: EdgeInsets.fromLTRB(horizontalPad, 12, horizontalPad, 0),
                             child: SizedBox(
                               height: 180,
                               child: listPane,

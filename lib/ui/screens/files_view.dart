@@ -176,6 +176,8 @@ class _FilesViewState extends ConsumerState<FilesView> {
     final ws = ref.watch(workspaceProvider);
     final notifier = ref.read(workspaceProvider.notifier);
     final c = ArborColors.of(context);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final horizontalPad = screenWidth < 768 ? 12.0 : 24.0;
     final files = ws.files;
     final selected = files
         .where((f) => f.id == _selectedId)
@@ -219,9 +221,9 @@ class _FilesViewState extends ConsumerState<FilesView> {
                 final listPane = Column(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+                      padding: EdgeInsets.fromLTRB(horizontalPad, 4, horizontalPad, 10),
                       child: SizedBox(
-                        height: 34,
+                        height: 36,
                         child: TextField(
                           controller: _searchCtrl,
                           onChanged: _onSearchChanged,
@@ -241,7 +243,21 @@ class _FilesViewState extends ConsumerState<FilesView> {
                                   )
                                 : null,
                             suffixIconConstraints: const BoxConstraints(minWidth: 28),
-                            contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                            contentPadding: const EdgeInsets.symmetric(vertical: 7),
+                            filled: true,
+                            fillColor: c.surface,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(AppRadius.lg),
+                              borderSide: BorderSide.none,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(AppRadius.lg),
+                              borderSide: BorderSide.none,
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(AppRadius.lg),
+                              borderSide: BorderSide(color: c.accent.withValues(alpha: 0.4)),
+                            ),
                           ),
                         ),
                       ),
@@ -255,16 +271,18 @@ class _FilesViewState extends ConsumerState<FilesView> {
                                   : s.t('noFilesYet'),
                             )
                           : ListView.separated(
-                              padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+                              padding: EdgeInsets.fromLTRB(horizontalPad, 0, horizontalPad, 20),
                               itemCount: files.length,
-                              separatorBuilder: (_, _) => const SizedBox(height: 8),
+                              separatorBuilder: (_, _) => const SizedBox(height: 10),
                               itemBuilder: (_, index) {
                                 final f = files[index];
                                 final active = wide && f.id == _selectedId;
                                 return AppCard(
-                                  color: active ? c.accentSoft : c.surface,
-                                  radius: AppRadius.xl,
-                                  padding: const EdgeInsets.all(12),
+                                  color: active
+                                      ? c.accentSoft.withValues(alpha: 0.7)
+                                      : c.surface,
+                                  radius: AppRadius.xxl,
+                                  padding: const EdgeInsets.all(16),
                                   onTap: () {
                                     if (wide) {
                                       _loadSelected(f);
@@ -408,9 +426,9 @@ class _FilesViewState extends ConsumerState<FilesView> {
                               message: s.t('clickFileToPreview'),
                             )
                           : SingleChildScrollView(
-                              padding: const EdgeInsets.fromLTRB(8, 12, 16, 20),
+                              padding: EdgeInsets.fromLTRB(12, 0, horizontalPad, 24),
                               child: AppCard(
-                                padding: const EdgeInsets.all(16),
+                                padding: const EdgeInsets.all(20),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [

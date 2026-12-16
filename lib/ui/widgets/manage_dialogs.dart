@@ -356,7 +356,7 @@ class _ChatGroupDialogState extends ConsumerState<_ChatGroupDialog> {
             ),
             const SizedBox(height: 12),
             Text(
-              s.members,
+              s.t('navAgents'),
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,

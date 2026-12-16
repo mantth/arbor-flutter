@@ -110,6 +110,8 @@ class _ApprovalsViewState extends ConsumerState<ApprovalsView> {
     final ws = ref.watch(workspaceProvider);
     final notifier = ref.read(workspaceProvider.notifier);
     final c = ArborColors.of(context);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final horizontalPad = screenWidth < 768 ? 12.0 : 24.0;
 
     final projectApprovals = ws.activeProjectKey.isEmpty
         ? ws.approvals
@@ -178,25 +180,25 @@ class _ApprovalsViewState extends ConsumerState<ApprovalsView> {
             ),
           ],
         ),
-        Container(
-          color: c.surface,
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+        Padding(
+          padding: EdgeInsets.fromLTRB(horizontalPad, 4, horizontalPad, 8),
           child: Row(
             children: [
               Expanded(
                 child: AppSelect<String>(
                   value: activeSource,
                   dense: true,
+                  background: c.surface,
                   options: sourceOptions,
                   onChanged: (v) => setState(() => _sourceFilter = v),
                 ),
               ),
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.all(3),
+                padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: c.controlBg,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  color: c.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: Row(
                   children: [
@@ -233,9 +235,9 @@ class _ApprovalsViewState extends ConsumerState<ApprovalsView> {
                             : s.t('noApprovalHistory'),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.fromLTRB(horizontalPad, 4, horizontalPad, 24),
                     itemCount: filtered.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    separatorBuilder: (_, _) => const SizedBox(height: 16),
                     itemBuilder: (context, index) {
                       final ap = filtered[index];
                       final canReview =
@@ -249,7 +251,7 @@ class _ApprovalsViewState extends ConsumerState<ApprovalsView> {
                       };
                       final statusKey = 'app_${ap.status}';
                       return AppCard(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(20),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [

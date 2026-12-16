@@ -43,9 +43,11 @@ class _ChatViewState extends ConsumerState<ChatView> {
   }
 
   final _inputCtrl = TextEditingController();
+  final _titleCtrl = TextEditingController();
   final _searchCtrl = TextEditingController();
   final _scrollCtrl = ScrollController();
   final _inputFocus = FocusNode();
+  bool _hasInput = false;
 
   String _sendKind = 'task';
   String _targetType = 'team';
@@ -69,6 +71,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
   @override
   void dispose() {
     _inputCtrl.dispose();
+    _titleCtrl.dispose();
     _searchCtrl.dispose();
     _scrollCtrl.dispose();
     _inputFocus.dispose();
@@ -94,10 +97,12 @@ class _ChatViewState extends ConsumerState<ChatView> {
   void _onInputChanged(String val) {
     final match = RegExp(r'(^|[^\w@])@([^\s@]*)$').firstMatch(val);
     final next = match?.group(2)?.toLowerCase();
-    if (next != _mentionQuery) {
+    final hasInput = val.trim().isNotEmpty;
+    if (next != _mentionQuery || hasInput != _hasInput) {
       setState(() {
         _mentionQuery = next;
         _mentionIndex = 0;
+        _hasInput = hasInput;
       });
     }
   }
@@ -118,6 +123,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
     setState(() {
       _mentionQuery = null;
       _mentionIndex = 0;
+      _hasInput = _inputCtrl.text.trim().isNotEmpty;
     });
     _inputFocus.requestFocus();
   }
@@ -138,8 +144,12 @@ class _ChatViewState extends ConsumerState<ChatView> {
     setState(() {
       _replyTo = null;
       _mentionQuery = null;
+      _hasInput = false;
       _attachedFileIds.clear();
-      if (!_showTitle) _title = '';
+      if (!_showTitle) {
+        _title = '';
+        _titleCtrl.clear();
+      }
     });
     try {
       await ref.read(workspaceProvider.notifier).sendMessage(
@@ -544,7 +554,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
                             ),
                         ],
                       ),
-                      if (isChatroom) ...[
+                      if (!isDm) ...[
                         const SizedBox(height: 12),
                         InkWell(
                           onTap: () {
@@ -566,7 +576,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
                         if (_showTitle) ...[
                           const SizedBox(height: 6),
                           TextField(
-                            controller: TextEditingController(text: _title),
+                            controller: _titleCtrl,
                             onChanged: (v) => _title = v,
                             decoration: InputDecoration(hintText: s.t('messageTitlePlaceholder')),
                           ),
@@ -902,9 +912,9 @@ class _ChatViewState extends ConsumerState<ChatView> {
             id: agent.id,
             role: agent.role,
             online: agent.online,
-            size: 30,
+            size: 32,
           ),
-          const SizedBox(width: 9),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -918,7 +928,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: c.textPrimary,
                         ),
@@ -932,8 +942,9 @@ class _ChatViewState extends ConsumerState<ChatView> {
                     AppIconButton(
                       icon: Icons.add_comment_outlined,
                       tooltip: s.newDmSession,
-                      size: 24,
+                      size: 20,
                       iconSize: 14,
+                      radius: 6,
                       onTap: () => _showCreateDmSession(agent, ws.activeProjectKey),
                     ),
                     const SizedBox(width: 2),
@@ -1031,15 +1042,15 @@ class _ChatViewState extends ConsumerState<ChatView> {
       return Row(
         children: [
           Container(
-            width: 32,
-            height: 32,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
               color: c.accent,
-              borderRadius: BorderRadius.circular(9),
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.groups_rounded, size: 17, color: Colors.white),
+            child: const Icon(Icons.groups_rounded, size: 16, color: Colors.white),
           ),
-          const SizedBox(width: 9),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1053,7 +1064,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: c.textPrimary,
                         ),
@@ -1067,8 +1078,9 @@ class _ChatViewState extends ConsumerState<ChatView> {
                     AppIconButton(
                       icon: Icons.add_comment_outlined,
                       tooltip: s.newGroupSession,
-                      size: 24,
+                      size: 20,
                       iconSize: 14,
+                      radius: 6,
                       onTap: () async {
                         await notifier.createGroupSession(group.id);
                       },
@@ -1126,7 +1138,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
         Icon(Icons.people_outline_rounded, size: 15, color: c.textSecondary),
         const SizedBox(width: 5),
         Text(
-          '${s.members} $onlineCount/${agents.length}',
+          '${s.t('navAgents')} $onlineCount/${agents.length}',
           style: TextStyle(
             fontSize: 11.5,
             fontWeight: FontWeight.w600,
@@ -1298,6 +1310,9 @@ class _ChatViewState extends ConsumerState<ChatView> {
       _searchCtrl.clear();
       _replyTo = null;
       _mentionQuery = null;
+      _showTitle = false;
+      _title = '';
+      _titleCtrl.clear();
       _dmTerminalMode = false;
       _attachedFileIds.clear();
       _selectedAgentIds.clear();
@@ -1341,15 +1356,19 @@ class _ChatViewState extends ConsumerState<ChatView> {
     final c = ArborColors.of(context);
 
     final titleBar = _buildChannelTitleBar(context, c, s, ws, sessionBadge, notifier);
+    final composerOptionsActive = _sendKind != 'task' ||
+        _title.trim().isNotEmpty ||
+        _showTitle ||
+        (!isGroup && _targetType != 'team');
+    final headerH = screenWidth >= 700 ? 20.0 : 12.0;
+    final headerV = screenWidth >= 700 ? 12.0 : 10.0;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Column(
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: c.surface,
-            border: Border(bottom: BorderSide(color: c.border)),
-          ),
+          padding: EdgeInsets.symmetric(horizontal: headerH, vertical: headerV),
+          decoration: BoxDecoration(color: c.surface),
           child: Row(
             children: [
               ?widget.leadingMenuButton,
@@ -1357,50 +1376,66 @@ class _ChatViewState extends ConsumerState<ChatView> {
               const SizedBox(width: 6),
               if (screenWidth >= 700)
                 SizedBox(
-                  width: 160,
-                  height: 32,
+                  width: screenWidth >= 1100 ? 208 : 176,
+                  height: 38,
                   child: TextField(
                     controller: _searchCtrl,
                     onChanged: notifier.setSearchQuery,
-                    style: TextStyle(fontSize: 12, color: c.textPrimary),
+                    style: TextStyle(fontSize: 12.5, color: c.textPrimary),
                     decoration: InputDecoration(
                       hintText: isGroup
                           ? s.t('searchGroup')
                           : isDm
                               ? s.t('searchDm')
                               : s.t('searchChat'),
-                      hintStyle: TextStyle(fontSize: 12, color: c.textMuted),
-                      prefixIcon: Icon(Icons.search_rounded, size: 15, color: c.textMuted),
-                      prefixIconConstraints: const BoxConstraints(minWidth: 30),
+                      hintStyle: TextStyle(fontSize: 12.5, color: c.textMuted),
+                      prefixIcon: Icon(Icons.search_rounded, size: 16, color: c.textMuted),
+                      prefixIconConstraints: const BoxConstraints(minWidth: 34, minHeight: 38),
                       suffixIcon: ws.searchQuery.isNotEmpty
                           ? InkWell(
                               onTap: () {
                                 _searchCtrl.clear();
                                 notifier.setSearchQuery('');
                               },
-                              child: Icon(Icons.close_rounded, size: 14, color: c.textMuted),
+                              child: Icon(Icons.close_rounded, size: 15, color: c.textMuted),
                             )
                           : null,
-                      suffixIconConstraints: const BoxConstraints(minWidth: 26),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                      suffixIconConstraints: const BoxConstraints(minWidth: 28, minHeight: 38),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                      filled: true,
+                      fillColor: c.controlBg,
+                      isDense: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide.none,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide(color: c.accent.withValues(alpha: 0.5)),
+                      ),
                     ),
                   ),
                 ),
-              const SizedBox(width: 4),
+              const SizedBox(width: 6),
               PopupMenuButton<String>(
                 tooltip: s.filterKind,
                 initialValue: ws.searchKind,
                 onSelected: notifier.setSearchKind,
+                padding: EdgeInsets.zero,
                 child: Container(
-                  width: 32,
-                  height: 32,
+                  width: 38,
+                  height: 38,
                   decoration: BoxDecoration(
                     color: ws.searchKind != 'all' ? c.accentSoft : c.controlBg,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
                     Icons.filter_list_rounded,
-                    size: 16,
+                    size: 17,
                     color: ws.searchKind != 'all' ? c.accentSoftText : c.textSecondary,
                   ),
                 ),
@@ -1424,10 +1459,14 @@ class _ChatViewState extends ConsumerState<ChatView> {
                     ),
                 ],
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: 6),
               AppIconButton(
                 icon: Icons.settings_outlined,
                 tooltip: isGroup ? s.t('groupEditTitle') : s.sessionSettings,
+                size: 38,
+                iconSize: 17,
+                radius: 10,
+                background: isDark ? c.controlBg : Colors.transparent,
                 onTap: () {
                   if (isGroup) {
                     showChatGroupDialog(context, editing: ws.activeGroup);
@@ -1441,6 +1480,10 @@ class _ChatViewState extends ConsumerState<ChatView> {
                 AppIconButton(
                   icon: Icons.view_sidebar_outlined,
                   tooltip: s.t('openSidebarPanel'),
+                  size: 38,
+                  iconSize: 17,
+                  radius: 10,
+                  background: isDark ? c.controlBg : Colors.transparent,
                   onTap: widget.onToggleSidebar!,
                 ),
               ],
@@ -1449,7 +1492,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
         ),
         if (ws.error != null && ws.error!.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+            padding: EdgeInsets.fromLTRB(headerH, 8, headerH, 0),
             child: ErrorBanner(
               message: '${s.t('apiErrorPrefix')}${ws.error}',
               onRetry: () => notifier.refreshAll(),
@@ -1471,7 +1514,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
         else ...[
           Expanded(
             child: Container(
-              color: c.canvas.withValues(alpha: 0.5),
+              color: c.canvas,
               child: ws.loading && msgs.isEmpty
                   ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
                   : (msgs.isEmpty && runningRuns.isEmpty)
@@ -1528,7 +1571,9 @@ class _ChatViewState extends ConsumerState<ChatView> {
                           },
                           child: ListView.builder(
                             controller: _scrollCtrl,
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                            padding: screenWidth >= 700
+                                ? const EdgeInsets.symmetric(horizontal: 20, vertical: 20)
+                                : const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                             itemCount: 1 + msgs.length + runningRuns.length,
                             itemBuilder: (context, index) {
                               if (index == 0) {
@@ -1607,51 +1652,68 @@ class _ChatViewState extends ConsumerState<ChatView> {
               ),
             ),
           Container(
-            decoration: BoxDecoration(
-              color: c.surface,
-              border: Border(top: BorderSide(color: c.border)),
-            ),
+            color: c.surface,
             child: SafeArea(
               top: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                padding: EdgeInsets.fromLTRB(
+                  screenWidth >= 700 ? 16 : 12,
+                  10,
+                  screenWidth >= 700 ? 16 : 12,
+                  12,
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (_replyTo != null)
                       Container(
-                        margin: const EdgeInsets.only(bottom: 6),
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
-                          color: c.controlBg,
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                          border: Border(left: BorderSide(color: c.accent, width: 2.5)),
+                          color: c.accentSoft.withValues(alpha: isDark ? 0.35 : 0.6),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border(left: BorderSide(color: c.accent, width: 2)),
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.reply_rounded, size: 14, color: c.accent),
-                            const SizedBox(width: 6),
                             Expanded(
-                              child: Text(
-                                '${s.replyingTo} ${_replyTo!.senderName}: ${_replyTo!.title.isNotEmpty ? _replyTo!.title : _replyTo!.body.replaceAll('\n', ' ')}',
+                              child: Text.rich(
+                                TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: '${s.replyingTo} ${_replyTo!.senderName}:',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        color: c.accentSoftText,
+                                      ),
+                                    ),
+                                    TextSpan(
+                                      text: ' ${_replyTo!.title.isNotEmpty ? _replyTo!.title : _replyTo!.body.replaceAll('\n', ' ')}',
+                                    ),
+                                  ],
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: 11.5, color: c.textSecondary),
+                                style: TextStyle(fontSize: 11, color: c.textSecondary),
                               ),
                             ),
+                            const SizedBox(width: 8),
                             InkWell(
+                              borderRadius: BorderRadius.circular(4),
                               onTap: () => setState(() => _replyTo = null),
-                              child: Icon(Icons.close_rounded, size: 14, color: c.textMuted),
+                              child: Padding(
+                                padding: const EdgeInsets.all(2),
+                                child: Icon(Icons.close_rounded, size: 14, color: c.textMuted),
+                              ),
                             ),
                           ],
                         ),
                       ),
-                    if (!isDm && !isGroup)
-                      _buildTargetSummaries(context, s, c),
+                    _buildTargetSummaries(context, s, c),
                     if (attachedFiles.isNotEmpty)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
+                        padding: const EdgeInsets.only(bottom: 8),
                         child: Wrap(
                           spacing: 6,
                           runSpacing: 4,
@@ -1661,18 +1723,28 @@ class _ChatViewState extends ConsumerState<ChatView> {
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                 decoration: BoxDecoration(
                                   color: c.accentSoft,
-                                  borderRadius: BorderRadius.circular(6),
+                                  borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Icon(Icons.attach_file_rounded, size: 12, color: c.accentSoftText),
                                     const SizedBox(width: 3),
-                                    Text(
-                                      '${f['name']}',
-                                      style: TextStyle(fontSize: 10.5, color: c.accentSoftText),
+                                    ConstrainedBox(
+                                      constraints: const BoxConstraints(maxWidth: 140),
+                                      child: Text(
+                                        '${f['name']}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontFamily: ArborFonts.mono,
+                                          fontFamilyFallback: ArborFonts.monoFallback,
+                                          color: c.accentSoftText,
+                                        ),
+                                      ),
                                     ),
-                                    const SizedBox(width: 3),
+                                    const SizedBox(width: 4),
                                     InkWell(
                                       onTap: () => setState(() => _attachedFileIds.remove(f['id'])),
                                       child: Icon(Icons.close_rounded, size: 12, color: c.accentSoftText),
@@ -1683,9 +1755,38 @@ class _ChatViewState extends ConsumerState<ChatView> {
                           ],
                         ),
                       ),
+                    if (!isDm && _showTitle)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: TextField(
+                          controller: _titleCtrl,
+                          onChanged: (v) => setState(() => _title = v),
+                          style: TextStyle(fontSize: 12, color: c.textPrimary),
+                          decoration: InputDecoration(
+                            hintText: s.t('messageTitlePlaceholder'),
+                            hintStyle: TextStyle(fontSize: 12, color: c.textMuted),
+                            filled: true,
+                            fillColor: c.controlBg,
+                            isDense: true,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(color: c.accent.withValues(alpha: 0.45)),
+                            ),
+                          ),
+                        ),
+                      ),
                     if (isGroup && ws.activeGroup != null)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
+                        padding: const EdgeInsets.only(bottom: 6),
                         child: Text(
                           s.t('groupSendScope'),
                           style: TextStyle(fontSize: 10.5, color: c.textMuted),
@@ -1694,173 +1795,201 @@ class _ChatViewState extends ConsumerState<ChatView> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        PopupMenuButton<String>(
-                          tooltip: s.t('approvalOptions'),
-                          initialValue: _forceApproval ? _approverScope : '__none__',
-                          onSelected: (v) {
-                            setState(() {
-                              if (v == '__none__') {
-                                _forceApproval = false;
-                                _approverScope = '';
-                              } else {
-                                _forceApproval = true;
-                                _approverScope = v;
-                              }
-                            });
-                          },
-                          child: Container(
-                            width: 34,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              color: _forceApproval ? c.accentSoft : Colors.transparent,
-                              borderRadius: BorderRadius.circular(AppRadius.md),
-                            ),
-                            child: Icon(
-                              Icons.gpp_maybe_outlined,
-                              size: 17,
-                              color: _forceApproval ? c.accentSoftText : c.textMuted,
-                            ),
-                          ),
-                          itemBuilder: (_) => [
-                            PopupMenuItem(
-                              value: '__none__',
-                              height: 34,
-                              child: Text(s.t('approvalDefault'), style: const TextStyle(fontSize: 12)),
-                            ),
-                            for (final scope in kApproverScopes)
-                              PopupMenuItem(
-                                value: scope,
-                                height: 34,
-                                child: Text(
-                                  s.t('scope_${scope}_label'),
-                                  style: const TextStyle(fontSize: 12),
-                                ),
-                              ),
-                          ],
-                        ),
-                        if (!isGroup && !isDm)
-                          AppIconButton(
-                            icon: Icons.tune_rounded,
-                            tooltip: s.t('sendOptions'),
-                            size: 34,
-                            onTap: _showComposerOptions,
-                          ),
-                        const SizedBox(width: 4),
-                        Container(
-                          height: 38,
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          decoration: BoxDecoration(
-                            color: c.controlBg,
-                            borderRadius: BorderRadius.circular(AppRadius.md),
-                          ),
-                          alignment: Alignment.center,
-                          child: PopupMenuButton<String>(
-                            tooltip: s.t('messageKind'),
-                            initialValue: _sendKind,
-                            onSelected: (v) => setState(() => _sendKind = v),
-                            padding: EdgeInsets.zero,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  s.kindLabel(_sendKind),
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w500,
-                                    color: c.textSecondary,
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              PopupMenuButton<String>(
+                                tooltip: s.t('approvalOptions'),
+                                initialValue: _forceApproval ? _approverScope : '__none__',
+                                padding: EdgeInsets.zero,
+                                onSelected: (v) {
+                                  setState(() {
+                                    if (v == '__none__') {
+                                      _forceApproval = false;
+                                      _approverScope = '';
+                                    } else {
+                                      _forceApproval = true;
+                                      _approverScope = v;
+                                    }
+                                  });
+                                },
+                                child: Container(
+                                  width: 32,
+                                  height: 32,
+                                  decoration: BoxDecoration(
+                                    color: _forceApproval
+                                        ? c.amber.withValues(alpha: isDark ? 0.22 : 0.12)
+                                        : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.gpp_maybe_outlined,
+                                        size: 16,
+                                        color: _forceApproval ? c.amber : c.textMuted,
+                                      ),
+                                      if (_forceApproval)
+                                        Positioned(
+                                          right: 5,
+                                          top: 5,
+                                          child: Container(
+                                            width: 4,
+                                            height: 4,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: c.amber,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                 ),
-                                const SizedBox(width: 2),
-                                Icon(Icons.expand_more_rounded, size: 14, color: c.textMuted),
-                              ],
-                            ),
-                            itemBuilder: (_) => [
-                              for (final k in kMessageKinds)
-                                PopupMenuItem(
-                                  value: k,
-                                  height: 34,
-                                  child: Text(s.kindLabel(k), style: const TextStyle(fontSize: 12)),
+                                itemBuilder: (_) => [
+                                  for (final item in [
+                                    ('__none__', s.t('approvalDefault')),
+                                    for (final scope in kApproverScopes)
+                                      (scope, s.t('scope_${scope}_label')),
+                                  ])
+                                    PopupMenuItem(
+                                      value: item.$1,
+                                      height: 34,
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              item.$2,
+                                              style: const TextStyle(fontSize: 12),
+                                            ),
+                                          ),
+                                          if ((_forceApproval ? _approverScope : '__none__') == item.$1)
+                                            Icon(Icons.check_rounded, size: 14, color: c.amber),
+                                        ],
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              if (!isDm) ...[
+                                SizedBox(width: 4),
+                                _ComposerIconButton(
+                                  icon: Icons.tune_rounded,
+                                  tooltip: s.t('sendOptions'),
+                                  onTap: _showComposerOptions,
+                                  active: composerOptionsActive,
+                                  activeColor: c.accentSoft,
+                                  activeIconColor: c.accentSoftText,
+                                  dotColor: c.accent,
+                                  radius: 12,
+                                  size: 32,
+                                  iconSize: 16,
                                 ),
+                              ],
                             ],
                           ),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Focus(
-                            canRequestFocus: false,
-                            skipTraversal: true,
-                            onKeyEvent: (_, event) =>
-                                _handleComposerKey(event, mentionCandidates, sendOnEnter),
-                            child: TextField(
-                              controller: _inputCtrl,
-                              focusNode: _inputFocus,
-                              minLines: 1,
-                              maxLines: 6,
-                              style: TextStyle(fontSize: 13, color: c.textPrimary),
-                              textInputAction: TextInputAction.newline,
-                              onChanged: _onInputChanged,
-                              decoration: InputDecoration(
-                                hintText: isGroup && ws.activeGroup != null
-                                    ? s.t('groupPlaceholder', {'name': ws.activeGroup!.name})
-                                    : isDm && ws.dmAgent != null
-                                        ? s.t('dmPlaceholder', {'name': ws.dmAgent!.name})
-                                        : s.t('chatPlaceholder'),
-                                hintStyle: TextStyle(fontSize: 12.5, color: c.textMuted),
+                          child: Stack(
+                            alignment: Alignment.bottomRight,
+                            children: [
+                              Focus(
+                                canRequestFocus: false,
+                                skipTraversal: true,
+                                onKeyEvent: (_, event) =>
+                                    _handleComposerKey(event, mentionCandidates, sendOnEnter),
+                                child: TextField(
+                                  controller: _inputCtrl,
+                                  focusNode: _inputFocus,
+                                  minLines: 1,
+                                  maxLines: 6,
+                                  style: TextStyle(
+                                    fontSize: 13.5,
+                                    height: 1.5,
+                                    color: c.textPrimary,
+                                  ),
+                                  textInputAction: TextInputAction.newline,
+                                  onChanged: _onInputChanged,
+                                  decoration: InputDecoration(
+                                    hintText: isGroup && ws.activeGroup != null
+                                        ? s.t('groupPlaceholder', {'name': ws.activeGroup!.name})
+                                        : isDm && ws.dmAgent != null
+                                            ? s.t('dmPlaceholder', {'name': ws.dmAgent!.name})
+                                            : s.t('chatPlaceholder'),
+                                    hintStyle: TextStyle(fontSize: 13.5, color: c.textMuted),
+                                    filled: true,
+                                    fillColor: c.controlBg,
+                                    isDense: true,
+                                    contentPadding: const EdgeInsets.fromLTRB(14, 10, 44, 10),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide.none,
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide.none,
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide.none,
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ),
+                              Positioned(
+                                right: 4,
+                                bottom: 4,
+                                child: _buildAttachButton(context, s, ws, c),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        PopupMenuButton<String>(
-                          tooltip: s.t('addAttachment'),
-                          enabled: !_uploading,
-                          onSelected: (v) {
-                            if (v == 'upload') _pickAndUpload();
-                            if (v == 'vault') _showVaultPicker();
-                          },
-                          itemBuilder: (_) => [
-                            PopupMenuItem(
-                              value: 'upload',
-                              height: 34,
-                              child: Text(s.t('uploadLocalFile'), style: const TextStyle(fontSize: 12)),
+                        const SizedBox(width: 8),
+                        FilledButton(
+                          onPressed: (ws.sending || !_hasInput) ? null : _handleSend,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: c.accent,
+                            foregroundColor: Colors.white,
+                            disabledBackgroundColor: c.accent.withValues(alpha: 0.5),
+                            disabledForegroundColor: Colors.white,
+                            minimumSize: const Size(0, 40),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: screenWidth >= 640 ? 16 : 12,
                             ),
-                            PopupMenuItem(
-                              value: 'vault',
-                              height: 34,
-                              child: Text(s.t('attachExistingFile'), style: const TextStyle(fontSize: 12)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
                             ),
-                          ],
-                          child: Container(
-                            width: 34,
-                            height: 38,
-                            alignment: Alignment.center,
-                            child: _uploading
-                                ? const SizedBox(
-                                    width: 15,
-                                    height: 15,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
-                                  )
-                                : Icon(Icons.attach_file_rounded, size: 17, color: c.textMuted),
+                            elevation: 0,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
-                        ),
-                        const SizedBox(width: 6),
-                        SizedBox(
-                          height: 38,
-                          child: FilledButton(
-                            onPressed: ws.sending ? null : _handleSend,
-                            style: FilledButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.md),
-                              ),
-                            ),
-                            child: ws.sending
-                                ? const SizedBox(
-                                    width: 15,
-                                    height: 15,
-                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                                  )
-                                : const Icon(Icons.send_rounded, size: 16),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (ws.sending)
+                                const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              else
+                                const Icon(Icons.send_rounded, size: 14),
+                              if (screenWidth >= 640) ...[
+                                const SizedBox(width: 6),
+                                Text(
+                                  s.send,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                         ),
                       ],
@@ -1869,16 +1998,73 @@ class _ChatViewState extends ConsumerState<ChatView> {
                 ),
               ),
             ),
-          ),
-        ],
+          ),        ],
       ],
+    );
+  }
+
+  Widget _buildAttachButton(
+    BuildContext context,
+    S s,
+    WorkspaceState ws,
+    ArborColors c,
+  ) {
+    if (_uploading) {
+      return const SizedBox(
+        width: 28,
+        height: 28,
+        child: Center(
+          child: SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      );
+    }
+    if (ws.files.isEmpty) {
+      return _ComposerIconButton(
+        icon: Icons.add_rounded,
+        tooltip: s.t('uploadLocalFile'),
+        onTap: _pickAndUpload,
+        size: 28,
+        iconSize: 14,
+        radius: 8,
+      );
+    }
+    return PopupMenuButton<String>(
+      tooltip: s.t('addAttachment'),
+      padding: EdgeInsets.zero,
+      onSelected: (v) {
+        if (v == 'upload') _pickAndUpload();
+        if (v == 'vault') _showVaultPicker();
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          value: 'upload',
+          height: 34,
+          child: Text(s.t('uploadLocalFile'), style: const TextStyle(fontSize: 12)),
+        ),
+        PopupMenuItem(
+          value: 'vault',
+          height: 34,
+          child: Text(s.t('attachExistingFile'), style: const TextStyle(fontSize: 12)),
+        ),
+      ],
+      child: SizedBox(
+        width: 28,
+        height: 28,
+        child: Icon(Icons.add_rounded, size: 14, color: c.textMuted),
+      ),
     );
   }
 
   Widget _buildTargetSummaries(BuildContext context, S s, ArborColors c) {
     final ws = ref.read(workspaceProvider);
     final items = <Widget>[];
-    if (_targetType != 'team' || _selectedAgentIds.isNotEmpty || _targetRole.isNotEmpty) {
+    final isChatroom = ws.dmAgentId == null && ws.activeGroupId == null;
+    if (isChatroom &&
+        (_targetType != 'team' || _selectedAgentIds.isNotEmpty || _targetRole.isNotEmpty)) {
       final label = _targetType == 'agent'
           ? (_selectedAgentIds.isEmpty
               ? s.t('targetAgent')
@@ -1889,47 +2075,129 @@ class _ChatViewState extends ConsumerState<ChatView> {
       items.add(_summaryChip(context, Icons.group_outlined, label, _showComposerOptions));
     }
     if (_sendKind != 'task') {
-      items.add(_summaryChip(context, Icons.label_outline_rounded, s.kindLabel(_sendKind), _showComposerOptions));
+      items.add(_summaryChip(
+        context,
+        Icons.label_outline_rounded,
+        s.kindLabel(_sendKind),
+        _showComposerOptions,
+      ));
     }
-    if (_showTitle && _title.trim().isNotEmpty) {
-      items.add(_summaryChip(context, Icons.title_rounded, _title.trim(), _showComposerOptions));
-    }
-    if (ws.projects.isNotEmpty && ws.activeProjectKey.isNotEmpty) {
-      final project = ws.projects.where((p) => p.key == ws.activeProjectKey).toList();
-      if (project.isNotEmpty) {
-        items.add(_summaryChip(
-          context,
-          Icons.folder_outlined,
-          project.first.name,
-          () => ref.read(workspaceProvider.notifier).selectProject(''),
-        ));
-      }
+    if (!_showTitle && _title.trim().isNotEmpty) {
+      items.add(_summaryChip(
+        context,
+        Icons.title_rounded,
+        _title.trim(),
+        () => setState(() => _showTitle = true),
+      ));
     }
     if (items.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: 8),
       child: Wrap(spacing: 6, runSpacing: 4, children: items),
     );
   }
 
   Widget _summaryChip(BuildContext context, IconData icon, String label, VoidCallback onTap) {
     final c = ArborColors.of(context);
-    return InkWell(
-      borderRadius: BorderRadius.circular(6),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-        decoration: BoxDecoration(
-          color: c.controlBg,
-          borderRadius: BorderRadius.circular(6),
+    return Material(
+      color: c.controlBg,
+      borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        hoverColor: c.subtleHover,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 12, color: c.textMuted),
+              const SizedBox(width: 4),
+              Text(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: c.textSecondary)),
+            ],
+          ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 12, color: c.textMuted),
-            const SizedBox(width: 4),
-            Text(label, style: TextStyle(fontSize: 10.5, color: c.textSecondary)),
-          ],
+      ),
+    );
+  }
+}
+
+class _ComposerIconButton extends StatefulWidget {
+  const _ComposerIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+    this.active = false,
+    this.activeColor,
+    this.activeIconColor,
+    this.dotColor,
+    this.size = 32,
+    this.iconSize = 16,
+    this.radius = 12,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+  final bool active;
+  final Color? activeColor;
+  final Color? activeIconColor;
+  final Color? dotColor;
+  final double size;
+  final double iconSize;
+  final double radius;
+
+  @override
+  State<_ComposerIconButton> createState() => _ComposerIconButtonState();
+}
+
+class _ComposerIconButtonState extends State<_ComposerIconButton> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ArborColors.of(context);
+    final bg = widget.active
+        ? (widget.activeColor ?? c.accentSoft)
+        : (_hovered ? c.subtleHover : Colors.transparent);
+    final fg = widget.active
+        ? (widget.activeIconColor ?? c.accentSoftText)
+        : (_hovered ? c.textSecondary : c.textMuted);
+    return Tooltip(
+      message: widget.tooltip,
+      child: Material(
+        color: bg,
+        borderRadius: BorderRadius.circular(widget.radius),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(widget.radius),
+          onTap: widget.onTap,
+          onHover: (value) {
+            if (_hovered != value) setState(() => _hovered = value);
+          },
+          hoverColor: Colors.transparent,
+          child: SizedBox(
+            width: widget.size,
+            height: widget.size,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Icon(widget.icon, size: widget.iconSize, color: fg),
+                if (widget.active)
+                  Positioned(
+                    right: 4,
+                    top: 4,
+                    child: Container(
+                      width: 5,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: widget.dotColor ?? c.accent,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -2005,13 +2273,14 @@ class _MessageItem extends StatelessWidget {
     }
 
     final isHuman = message.senderType == 'human';
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final name = message.senderName.isNotEmpty ? message.senderName : message.senderId;
     final files = message.files.isNotEmpty
         ? message.files
         : <ArtifactFile>[]; // file list is embedded by API when present
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 20),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: isHuman ? MainAxisAlignment.end : MainAxisAlignment.start,
@@ -2041,34 +2310,52 @@ class _MessageItem extends StatelessWidget {
                         Text(
                           name,
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: c.textPrimary,
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        if (message.title.isNotEmpty || message.kind != 'update') ...[
+                        if (message.senderRole.isNotEmpty && !isHuman) ...[
+                          const SizedBox(width: 6),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 1),
+                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                             decoration: BoxDecoration(
-                              color: isHuman ? c.controlBg : c.accentSoft,
-                              borderRadius: BorderRadius.circular(5),
+                              color: c.controlBg,
+                              borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
-                              strings.kindLabel(message.kind),
+                              message.senderRole,
                               style: TextStyle(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w600,
-                                color: isHuman ? c.textSecondary : c.accentSoftText,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w500,
+                                color: c.textSecondary,
                               ),
                             ),
                           ),
-                          const SizedBox(width: 5),
                         ],
+                        if (message.project.isNotEmpty) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                            decoration: BoxDecoration(
+                              color: c.emerald.withValues(alpha: dark ? 0.18 : 0.1),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              message.project,
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w500,
+                                color: c.emerald,
+                              ),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(width: 6),
                         if (message.createdAt != null) ...[
                           Text(
                             _timeFmt.format(message.createdAt!),
-                            style: TextStyle(fontSize: 10.5, color: c.textMuted),
+                            style: TextStyle(fontSize: 10, color: c.textMuted),
                           ),
                           const SizedBox(width: 4),
                         ],
@@ -2081,10 +2368,17 @@ class _MessageItem extends StatelessWidget {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     decoration: BoxDecoration(
-                      color: isHuman ? c.accentSoft : c.surface,
-                      borderRadius: BorderRadius.circular(14),
+                      color: isHuman
+                          ? (dark ? const Color(0xFF343434) : const Color(0xFFE5E5E5))
+                          : c.surface,
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(isHuman ? 16 : 4),
+                        topRight: Radius.circular(isHuman ? 4 : 16),
+                        bottomLeft: const Radius.circular(16),
+                        bottomRight: const Radius.circular(16),
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2105,16 +2399,49 @@ class _MessageItem extends StatelessWidget {
                               style: TextStyle(fontSize: 11, color: c.textSecondary),
                             ),
                           ),
-                        if (message.title.isNotEmpty) ...[
-                          Text(
-                            message.title,
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: c.textPrimary,
+                        if (message.title.isNotEmpty || message.kind != 'update') ...[
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                  decoration: BoxDecoration(
+                                    color: isHuman
+                                        ? (dark
+                                            ? Colors.white.withValues(alpha: 0.1)
+                                            : Colors.black.withValues(alpha: 0.06))
+                                        : c.accentSoft,
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: Text(
+                                    strings.kindLabel(message.kind).toUpperCase(),
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                      color: isHuman
+                                          ? (dark ? c.textSecondary : c.textSecondary)
+                                          : c.accentSoftText,
+                                    ),
+                                  ),
+                                ),
+                                if (message.title.isNotEmpty) ...[
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      message.title,
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: c.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 4),
                         ],
                         MarkdownView(data: message.body),
                         if (files.isNotEmpty) ...[
@@ -2225,6 +2552,16 @@ class _MessageItem extends StatelessWidget {
               ),
             ),
           ),
+          if (isHuman) ...[
+            const SizedBox(width: 10),
+            AgentAvatar(
+              name: name,
+              id: message.senderId,
+              human: true,
+              showStatus: false,
+              size: 30,
+            ),
+          ],
         ],
       ),
     );
@@ -2315,7 +2652,7 @@ class _LiveRunCardState extends State<_LiveRunCard> {
     final chunks = widget.chunks;
     final expanded = _expanded;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 20),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

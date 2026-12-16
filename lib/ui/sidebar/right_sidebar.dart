@@ -69,8 +69,8 @@ class RightSidebar extends ConsumerWidget {
 
     if (isWide && !open) {
       return Container(
-        width: 42,
-        margin: const EdgeInsets.only(left: 8),
+        width: 40,
+        margin: const EdgeInsets.only(left: 12),
         decoration: BoxDecoration(
           color: c.surface,
           borderRadius: BorderRadius.circular(AppRadius.xxl),
@@ -112,8 +112,8 @@ class RightSidebar extends ConsumerWidget {
         : FileDiffPanel(requestedAgentId: requestedAgentId);
 
     return Container(
-      width: isWide ? 380 : null,
-      margin: isWide ? const EdgeInsets.only(left: 8) : EdgeInsets.zero,
+      width: isWide ? 400 : null,
+      margin: isWide ? const EdgeInsets.only(left: 12) : EdgeInsets.zero,
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: BorderRadius.circular(isWide ? AppRadius.xxl : 0),

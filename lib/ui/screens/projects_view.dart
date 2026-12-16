@@ -18,6 +18,8 @@ class ProjectsView extends ConsumerWidget {
     final ws = ref.watch(workspaceProvider);
     final notifier = ref.read(workspaceProvider.notifier);
     final c = ArborColors.of(context);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final horizontalPad = screenWidth < 768 ? 12.0 : 24.0;
     final teamName = ws.selectedTeam?.name ?? '';
     final activeKey = ws.activeProjectKey.isNotEmpty
         ? ws.activeProjectKey
@@ -71,12 +73,12 @@ class ProjectsView extends ConsumerWidget {
                               ? 2
                               : 1;
                       return GridView.builder(
-                        padding: const EdgeInsets.all(16),
+                        padding: EdgeInsets.fromLTRB(horizontalPad, 8, horizontalPad, 24),
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: cols,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          mainAxisExtent: 164,
+                          crossAxisSpacing: 16,
+                          mainAxisSpacing: 16,
+                          mainAxisExtent: 168,
                         ),
                         itemCount: ws.projects.length,
                         itemBuilder: (context, index) {
@@ -86,9 +88,11 @@ class ProjectsView extends ConsumerWidget {
                               project.agentCount == 0 &&
                               project.messageCount == 0;
                           return AppCard(
-                            color: active ? c.accentSoft : c.surface,
+                            color: active
+                                ? c.accentSoft.withValues(alpha: 0.7)
+                                : c.surface,
                             radius: AppRadius.xxl,
-                            padding: const EdgeInsets.all(14),
+                            padding: const EdgeInsets.all(16),
                             onTap: () => notifier.selectProject(project.key),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,

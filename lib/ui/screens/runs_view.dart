@@ -389,6 +389,129 @@ class _RunsViewState extends ConsumerState<RunsView> {
     );
   }
 
+  Widget _buildRunFilterBar(
+    BuildContext context,
+    S s,
+    WorkspaceState ws,
+    WorkspaceNotifier notifier,
+    ArborColors c,
+    List<AgentRun> filteredRuns,
+    int clearableCount,
+  ) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final horizontalPad = screenWidth < 768 ? 12.0 : 16.0;
+    final titleBlock = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.leadingMenuButton != null) ...[
+          widget.leadingMenuButton!,
+          const SizedBox(width: 6),
+        ],
+        Icon(Icons.terminal_rounded, size: 16, color: c.textMuted),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            s.t('runHistoryTitle'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: c.textPrimary,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(
+            color: c.controlBg,
+            borderRadius: BorderRadius.circular(99),
+          ),
+          child: Text(
+            '${ws.runs.length}',
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w500,
+              color: c.textSecondary,
+            ),
+          ),
+        ),
+      ],
+    );
+    final controls = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        AppSelect<String>(
+          value: _filterAgentId,
+          dense: true,
+          width: 150,
+          options: [
+            AppSelectOption(value: 'all', label: s.t('allMembersFilter')),
+            for (final a in ws.agents) AppSelectOption(value: a.id, label: a.name),
+          ],
+          onChanged: (v) {
+            setState(() {
+              _filterAgentId = v;
+              _selectedRunId = null;
+            });
+          },
+        ),
+        AppButton(
+          label: s.t('runClearHistory'),
+          icon: Icons.delete_sweep_outlined,
+          tone: AppButtonTone.danger,
+          compact: true,
+          onPressed: clearableCount == 0 || _busyId == '__clear__'
+              ? null
+              : () => _clearHistory(filteredRuns),
+        ),
+        AppButton(
+          label: s.refresh,
+          icon: Icons.refresh_rounded,
+          tone: AppButtonTone.secondary,
+          compact: true,
+          onPressed: () => notifier.refreshAll(),
+        ),
+      ],
+    );
+
+    return Container(
+      margin: EdgeInsets.fromLTRB(horizontalPad, 12, horizontalPad, 0),
+      padding: EdgeInsets.symmetric(
+        horizontal: screenWidth < 640 ? 12 : 16,
+        vertical: screenWidth < 640 ? 12 : 14,
+      ),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(AppRadius.xxl),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < 620) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                titleBlock,
+                const SizedBox(height: 10),
+                controls,
+              ],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: titleBlock),
+              const SizedBox(width: 12),
+              controls,
+            ],
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
@@ -405,56 +528,31 @@ class _RunsViewState extends ConsumerState<RunsView> {
     final localAgents = ws.agents.where((a) => a.isLocalRuntime).toList();
     final clearableCount = filteredRuns.where((r) => r.status != 'running').length;
 
-    return Column(
-      children: [
-        PageHeader(
-          title: '${s.t('navRuns')} · ${ws.runs.length}',
-          icon: Icons.terminal_rounded,
-          leading: widget.leadingMenuButton,
-          trailing: [
-            AppSelect<String>(
-              value: _filterAgentId,
-              dense: true,
-              width: 140,
-              options: [
-                AppSelectOption(value: 'all', label: s.t('targetAllTeam')),
-                for (final a in ws.agents) AppSelectOption(value: a.id, label: a.name),
-              ],
-              onChanged: (v) {
-                setState(() {
-                  _filterAgentId = v;
-                  _selectedRunId = null;
-                });
-              },
-            ),
-            AppButton(
-              label: s.t('runClearHistory'),
-              icon: Icons.delete_sweep_outlined,
-              tone: AppButtonTone.danger,
-              compact: true,
-              onPressed: clearableCount == 0 || _busyId == '__clear__'
-                  ? null
-                  : () => _clearHistory(filteredRuns),
-            ),
-            AppIconButton(
-              icon: Icons.refresh_rounded,
-              tooltip: s.refresh,
-              onTap: () => notifier.refreshAll(),
-            ),
-          ],
-        ),
-        Expanded(
-          child: Container(
-            color: c.canvas,
-            child: Column(
-              children: [
-                if (localAgents.isNotEmpty)
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final horizontalPad = screenWidth < 768 ? 12.0 : 16.0;
+
+    return Container(
+      color: c.canvas,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildRunFilterBar(
+            context,
+            s,
+            ws,
+            notifier,
+            c,
+            filteredRuns,
+            clearableCount,
+          ),
+          if (localAgents.isNotEmpty)
                   Container(
-                    margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    width: double.infinity,
+                    margin: EdgeInsets.fromLTRB(horizontalPad, 12, horizontalPad, 0),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     decoration: BoxDecoration(
                       color: c.surface,
-                      borderRadius: BorderRadius.circular(AppRadius.xl),
+                      borderRadius: BorderRadius.circular(AppRadius.xxl),
                     ),
                     child: Wrap(
                       spacing: 6,
@@ -469,7 +567,7 @@ class _RunsViewState extends ConsumerState<RunsView> {
                             Text(
                               s.t('quickWake'),
                               style: TextStyle(
-                                fontSize: 11.5,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: c.textSecondary,
                               ),
@@ -480,18 +578,19 @@ class _RunsViewState extends ConsumerState<RunsView> {
                           Container(
                             decoration: BoxDecoration(
                               color: c.controlBg,
-                              borderRadius: BorderRadius.circular(AppRadius.sm),
+                              borderRadius: BorderRadius.circular(8),
                             ),
+                            clipBehavior: Clip.antiAlias,
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 InkWell(
-                                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                                  borderRadius: BorderRadius.circular(8),
                                   onTap: _busyId == a.id ? null : () => _dispatch(a.id),
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 4,
+                                      horizontal: 10,
+                                      vertical: 5,
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -499,8 +598,20 @@ class _RunsViewState extends ConsumerState<RunsView> {
                                         Icon(Icons.play_arrow_rounded, size: 12, color: c.textSecondary),
                                         const SizedBox(width: 3),
                                         Text(
-                                          '${a.name} · ${runtimeLabel(a.agentRuntimeType, s.isZh)}',
-                                          style: TextStyle(fontSize: 11, color: c.textPrimary),
+                                          a.name,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w500,
+                                            color: c.textSecondary,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 3),
+                                        Text(
+                                          '· ${runtimeLabel(a.agentRuntimeType, s.isZh)}',
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            color: c.textMuted,
+                                          ),
                                         ),
                                         if (a.pendingCount > 0) ...[
                                           const SizedBox(width: 4),
@@ -515,17 +626,22 @@ class _RunsViewState extends ConsumerState<RunsView> {
                                   ),
                                 ),
                                 if (widget.onOpenTerminal != null)
-                                  InkWell(
-                                    onTap: () => widget.onOpenTerminal!(a.id),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                        vertical: 5,
-                                      ),
-                                      child: Icon(
-                                        Icons.terminal_rounded,
-                                        size: 13,
-                                        color: c.textMuted,
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      border: Border(left: BorderSide(color: c.border)),
+                                    ),
+                                    child: InkWell(
+                                      onTap: () => widget.onOpenTerminal!(a.id),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 7,
+                                        ),
+                                        child: Icon(
+                                          Icons.terminal_rounded,
+                                          size: 14,
+                                          color: c.textMuted,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -537,7 +653,7 @@ class _RunsViewState extends ConsumerState<RunsView> {
                   ),
                 if (_error != null && _error!.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                    padding: EdgeInsets.fromLTRB(horizontalPad, 10, horizontalPad, 0),
                     child: ErrorBanner(message: _error!, onDismiss: () => setState(() => _error = null)),
                   ),
                 Expanded(
@@ -553,9 +669,11 @@ class _RunsViewState extends ConsumerState<RunsView> {
                                     message: s.t('noRuns'),
                                   )
                                 : ListView.separated(
-                                    padding: const EdgeInsets.all(12),
+                                    padding: wide
+                                        ? EdgeInsets.fromLTRB(horizontalPad, 12, 8, 20)
+                                        : EdgeInsets.fromLTRB(horizontalPad, 12, horizontalPad, 20),
                                     itemCount: filteredRuns.length,
-                                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                                    separatorBuilder: (_, _) => const SizedBox(height: 10),
                                     itemBuilder: (_, index) {
                                       final run = filteredRuns[index];
                                       final active = wide && run.id == _selectedRunId;
@@ -564,9 +682,11 @@ class _RunsViewState extends ConsumerState<RunsView> {
                                           .cast<Agent?>()
                                           .firstWhere((a) => true, orElse: () => null);
                                       return AppCard(
-                                        color: active ? c.accentSoft : c.surface,
-                                        radius: AppRadius.xl,
-                                        padding: const EdgeInsets.all(12),
+                                        color: active
+                                            ? c.accentSoft.withValues(alpha: 0.7)
+                                            : c.surface,
+                                        radius: AppRadius.xxl,
+                                        padding: const EdgeInsets.all(16),
                                         onTap: () {
                                           setState(() => _selectedRunId = run.id);
                                           if (wide) {
@@ -679,7 +799,12 @@ class _RunsViewState extends ConsumerState<RunsView> {
                           ),
                           if (ws.runsHasMore)
                             Padding(
-                              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                              padding: EdgeInsets.fromLTRB(
+                                horizontalPad,
+                                0,
+                                wide ? 8 : horizontalPad,
+                                12,
+                              ),
                               child: AppButton(
                                 label: ws.loadingMoreRuns
                                     ? s.t('runLoadingMore')
@@ -699,7 +824,7 @@ class _RunsViewState extends ConsumerState<RunsView> {
                           SizedBox(width: 380, child: list),
                           Expanded(
                             child: Padding(
-                              padding: const EdgeInsets.fromLTRB(0, 12, 12, 12),
+                              padding: EdgeInsets.fromLTRB(0, 12, horizontalPad, 20),
                               child: _buildLogPanel(context, s, c, ws, selectedRun),
                             ),
                           ),
@@ -710,9 +835,6 @@ class _RunsViewState extends ConsumerState<RunsView> {
                 ),
               ],
             ),
-          ),
-        ),
-      ],
     );
   }
 }

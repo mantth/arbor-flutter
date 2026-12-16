@@ -237,19 +237,15 @@ class PageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ArborColors.of(context);
+    final width = MediaQuery.sizeOf(context).width;
+    final horizontal = width < 768 ? 12.0 : 24.0;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-      decoration: showDivider
-          ? BoxDecoration(
-              color: c.surface,
-              border: Border(bottom: BorderSide(color: c.border)),
-            )
-          : null,
+      padding: EdgeInsets.fromLTRB(horizontal, 14, horizontal, 8),
       child: Row(
         children: [
           ?leading,
           if (icon != null) ...[
-            Icon(icon, size: 18, color: c.accent),
+            Icon(icon, size: 18, color: c.textMuted),
             const SizedBox(width: 8),
           ],
           Expanded(
@@ -262,8 +258,8 @@ class PageHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontSize: width < 768 ? 16 : 18,
+                    fontWeight: FontWeight.w600,
                     color: c.textPrimary,
                   ),
                 ),
@@ -277,7 +273,7 @@ class PageHeader extends StatelessWidget {
               ],
             ),
           ),
-          for (final widget in trailing) ...[const SizedBox(width: 4), widget],
+          for (final widget in trailing) ...[const SizedBox(width: 8), widget],
         ],
       ),
     );
@@ -390,6 +386,7 @@ class AppSelect<T> extends StatelessWidget {
     this.width,
     this.dense = false,
     this.tooltip,
+    this.background,
   });
 
   final T value;
@@ -399,6 +396,7 @@ class AppSelect<T> extends StatelessWidget {
   final double? width;
   final bool dense;
   final String? tooltip;
+  final Color? background;
 
   @override
   Widget build(BuildContext context) {
@@ -441,7 +439,7 @@ class AppSelect<T> extends StatelessWidget {
           vertical: dense ? 4 : 7,
         ),
         decoration: BoxDecoration(
-          color: c.controlBg,
+          color: background ?? c.controlBg,
           borderRadius: BorderRadius.circular(dense ? AppRadius.sm : AppRadius.md),
         ),
         child: Row(

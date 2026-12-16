@@ -267,6 +267,8 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     final store = ref.watch(serverStoreProvider);
     final ws = ref.watch(workspaceProvider);
     final c = ArborColors.of(context);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final horizontalPad = screenWidth < 768 ? 12.0 : 24.0;
     if (!_actorInitialized) {
       _actorInitialized = true;
       _actorCtrl.text = settings.actorName;
@@ -279,7 +281,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       required Widget child,
     }) {
       return AppCard(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -359,10 +361,10 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
           child: Container(
             color: c.canvas,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.fromLTRB(horizontalPad, 4, horizontalPad, 32),
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 880),
+                  constraints: const BoxConstraints(maxWidth: 1024),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -461,7 +463,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 24),
                       sectionCard(
                         icon: Icons.cable_rounded,
                         title: s.t('mcpTitle'),
@@ -522,7 +524,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 24),
                       sectionCard(
                         icon: Icons.palette_outlined,
                         title: s.t('appearanceLanguage'),
@@ -568,7 +570,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 24),
                       sectionCard(
                         icon: Icons.keyboard_outlined,
                         title: s.t('collaborationSection'),
@@ -631,7 +633,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 24),
                       sectionCard(
                         icon: Icons.extension_outlined,
                         title: s.t('pluginsTitle'),
@@ -688,7 +690,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 24),
                       sectionCard(
                         icon: Icons.memory_rounded,
                         title: s.t('systemStatus'),
