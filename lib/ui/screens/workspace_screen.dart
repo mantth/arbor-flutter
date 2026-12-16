@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme.dart';
+import '../../models/models.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/workspace_provider.dart';
 import '../sidebar/right_sidebar.dart';
@@ -396,75 +397,51 @@ class _CollapsedRail extends ConsumerWidget {
         children: [
           const SizedBox(height: 12),
           Tooltip(
-            message: s.t('teamMenuExpand'),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(10),
-              onTap: onExpand,
-              child: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: c.accent,
-                  borderRadius: BorderRadius.circular(10),
+            message: s.t('sidebarExpand'),
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                hoverColor: c.subtleHover,
+                onTap: onExpand,
+                child: SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Center(
+                    child: Image.asset('assets/icon.png', width: 32, height: 32),
+                  ),
                 ),
-                child: const Icon(Icons.hub_rounded, color: Colors.white, size: 19),
               ),
             ),
           ),
-          const SizedBox(height: 6),
-          PopupMenuButton<String>(
+          Container(
+            width: 24,
+            height: 1,
+            margin: const EdgeInsets.symmetric(vertical: 4),
+            color: c.border,
+          ),
+          _RailTeamSwitcher(
+            teams: ws.teams,
+            selectedTeamId: ws.selectedTeamId,
             tooltip: s.t('quickSwitchTeamTip'),
-            padding: EdgeInsets.zero,
-            onSelected: (teamId) => notifier.selectTeam(teamId),
-            itemBuilder: (_) => [
-              for (final team in ws.teams)
-                PopupMenuItem(
-                  value: team.id,
-                  height: 34,
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.groups_outlined,
-                        size: 14,
-                        color: team.id == ws.selectedTeamId ? c.accent : c.textMuted,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          team.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: team.id == ws.selectedTeamId
-                                ? FontWeight.w600
-                                : FontWeight.w400,
-                            color: c.textPrimary,
-                          ),
-                        ),
-                      ),
-                      if (team.id == ws.selectedTeamId)
-                        Icon(Icons.check_rounded, size: 13, color: c.accent),
-                    ],
-                  ),
-                ),
-            ],
-            child: AppIconButton(
-              icon: Icons.groups_2_outlined,
-              tooltip: s.t('quickSwitchTeam'),
-              size: 38,
-              iconSize: 18,
-              background: c.controlBg,
-            ),
+            onSelected: notifier.selectTeam,
           ),
           const SizedBox(height: 4),
           AppIconButton(
             icon: Icons.swap_horiz_rounded,
             tooltip: s.t('quickSwitchChannel'),
-            size: 38,
+            size: 40,
             iconSize: 18,
-            background: c.accentSoft,
-            color: c.accentSoftText,
+            radius: 12,
+            color: ws.activeTab == WorkspaceTab.chat ||
+                    ws.activeTab == WorkspaceTab.projects
+                ? c.accentSoftText
+                : c.textSecondary,
+            background: ws.activeTab == WorkspaceTab.chat ||
+                    ws.activeTab == WorkspaceTab.projects
+                ? c.accentSoft
+                : Colors.transparent,
             onTap: onOpenChatTarget,
           ),
           const SizedBox(height: 10),
@@ -533,6 +510,171 @@ class _CollapsedRail extends ConsumerWidget {
   }
 }
 
+class _RailTeamSwitcher extends StatefulWidget {
+  const _RailTeamSwitcher({
+    required this.teams,
+    required this.selectedTeamId,
+    required this.tooltip,
+    required this.onSelected,
+  });
+
+  final List<Team> teams;
+  final String? selectedTeamId;
+  final String tooltip;
+  final ValueChanged<String> onSelected;
+
+  @override
+  State<_RailTeamSwitcher> createState() => _RailTeamSwitcherState();
+}
+
+class _RailTeamSwitcherState extends State<_RailTeamSwitcher> {
+  final GlobalKey _anchorKey = GlobalKey();
+  bool _hovered = false;
+  bool _open = false;
+
+  Future<void> _showTeams() async {
+    final c = ArborColors.of(context);
+    final anchorContext = _anchorKey.currentContext;
+    final overlayContext = Overlay.of(context).context;
+    if (anchorContext == null) return;
+    final box = anchorContext.findRenderObject() as RenderBox;
+    final overlayBox = overlayContext.findRenderObject() as RenderBox;
+    final topLeft = box.localToGlobal(Offset.zero, ancestor: overlayBox);
+    final overlaySize = overlayBox.size;
+    const menuWidth = 224.0;
+    final maxLeft =
+        (overlaySize.width - menuWidth - 4).clamp(4.0, double.infinity).toDouble();
+    final left = topLeft.dx.clamp(4.0, maxLeft).toDouble();
+    final position = RelativeRect.fromLTRB(
+      left,
+      topLeft.dy + box.size.height + 4,
+      overlaySize.width - left - menuWidth,
+      0,
+    );
+    setState(() => _open = true);
+    final selected = await showMenu<String>(
+      context: context,
+      position: position,
+      color: c.surface,
+      elevation: 12,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      constraints: const BoxConstraints.tightFor(width: menuWidth),
+      items: [
+        for (final team in widget.teams)
+          PopupMenuItem<String>(
+            value: team.id,
+            height: 34,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              decoration: BoxDecoration(
+                color: team.id == widget.selectedTeamId
+                    ? c.accentSoft
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.groups_outlined,
+                    size: 14,
+                    color: team.id == widget.selectedTeamId
+                        ? c.accentSoftText
+                        : c.textSecondary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      team.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w500,
+                        color: team.id == widget.selectedTeamId
+                            ? c.accentSoftText
+                            : c.textSecondary,
+                      ),
+                    ),
+                  ),
+                  if (team.pendingApprovals > 0) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                      decoration: BoxDecoration(
+                        color: c.amber,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Text(
+                        '${team.pendingApprovals}',
+                        style: const TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                  ],
+                  Text(
+                    '${team.agentCount}',
+                    style: TextStyle(
+                      fontSize: 9,
+                      fontFamily: ArborFonts.mono,
+                      fontFamilyFallback: ArborFonts.monoFallback,
+                      color: c.textMuted,
+                    ),
+                  ),
+                  if (team.id == widget.selectedTeamId) ...[
+                    const SizedBox(width: 4),
+                    Icon(Icons.check_rounded, size: 13, color: c.accentSoftText),
+                  ],
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+    if (!mounted) return;
+    setState(() => _open = false);
+    if (selected != null) widget.onSelected(selected);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ArborColors.of(context);
+    final highlighted = _hovered || _open;
+    return KeyedSubtree(
+      key: _anchorKey,
+      child: Tooltip(
+        message: widget.tooltip,
+        child: Material(
+          color: highlighted ? c.subtleHover : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: _showTeams,
+            onHover: (value) {
+              if (_hovered != value) setState(() => _hovered = value);
+            },
+            hoverColor: Colors.transparent,
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: Center(
+                child: Icon(
+                  Icons.groups_2_outlined,
+                  size: 18,
+                  color: highlighted ? c.textSecondary : c.textMuted,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _RailTab extends StatelessWidget {
   const _RailTab({
     required this.icon,
@@ -562,9 +704,9 @@ class _RailTab extends StatelessWidget {
             icon: icon,
             tooltip: tooltip,
             onTap: onTap,
-            size: 38,
+            size: 40,
             iconSize: 18,
-            radius: 10,
+            radius: 12,
             active: selected,
           ),
           if (badge > 0)

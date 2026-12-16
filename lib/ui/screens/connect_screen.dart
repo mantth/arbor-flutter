@@ -118,7 +118,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.hub_rounded, color: cs.primary),
+            Image.asset('assets/icon.png', width: 28, height: 28),
             const SizedBox(width: 8),
             Text(s.appTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
           ],
