@@ -406,6 +406,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
     final s = ref.read(stringsProvider);
     final ws = ref.read(workspaceProvider);
     final c = ArborColors.of(context);
+    final isDm = ws.dmAgentId != null;
     final isChatroom = ws.dmAgentId == null && ws.activeGroupId == null;
     final memberQueryCtrl = TextEditingController();
     await showAppModal<void>(
