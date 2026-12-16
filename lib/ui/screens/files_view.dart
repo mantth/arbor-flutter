@@ -175,7 +175,7 @@ class _FilesViewState extends ConsumerState<FilesView> {
     final s = ref.watch(stringsProvider);
     final ws = ref.watch(workspaceProvider);
     final notifier = ref.read(workspaceProvider.notifier);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final files = ws.files;
     final selected = files
         .where((f) => f.id == _selectedId)
@@ -294,8 +294,8 @@ class _FilesViewState extends ConsumerState<FilesView> {
                                                   style: TextStyle(
                                                     fontSize: 12.5,
                                                     fontWeight: FontWeight.w600,
-                                                    fontFamily: ATeamFonts.mono,
-                                                    fontFamilyFallback: ATeamFonts.monoFallback,
+                                                    fontFamily: ArborFonts.mono,
+                                                    fontFamilyFallback: ArborFonts.monoFallback,
                                                     color: c.textPrimary,
                                                   ),
                                                 ),
@@ -356,8 +356,8 @@ class _FilesViewState extends ConsumerState<FilesView> {
                                                         overflow: TextOverflow.ellipsis,
                                                         style: TextStyle(
                                                           fontSize: 9.5,
-                                                          fontFamily: ATeamFonts.mono,
-                                                          fontFamilyFallback: ATeamFonts.monoFallback,
+                                                          fontFamily: ArborFonts.mono,
+                                                          fontFamilyFallback: ArborFonts.monoFallback,
                                                           color: c.textMuted,
                                                         ),
                                                       ),
@@ -430,8 +430,8 @@ class _FilesViewState extends ConsumerState<FilesView> {
                                                       style: TextStyle(
                                                         fontSize: 13.5,
                                                         fontWeight: FontWeight.w700,
-                                                        fontFamily: ATeamFonts.mono,
-                                                        fontFamilyFallback: ATeamFonts.monoFallback,
+                                                        fontFamily: ArborFonts.mono,
+                                                        fontFamilyFallback: ArborFonts.monoFallback,
                                                         color: c.textPrimary,
                                                       ),
                                                     ),
@@ -449,8 +449,8 @@ class _FilesViewState extends ConsumerState<FilesView> {
                                                 'SHA256: ${selected.sha256.length > 16 ? selected.sha256.substring(0, 16) : selected.sha256}… · ${selected.createdAt != null ? _fmt.format(selected.createdAt!) : ''}',
                                                 style: TextStyle(
                                                   fontSize: 10,
-                                                  fontFamily: ATeamFonts.mono,
-                                                  fontFamilyFallback: ATeamFonts.monoFallback,
+                                                  fontFamily: ArborFonts.mono,
+                                                  fontFamilyFallback: ArborFonts.monoFallback,
                                                   color: c.textMuted,
                                                 ),
                                               ),

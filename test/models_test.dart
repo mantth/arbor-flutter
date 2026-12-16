@@ -1,7 +1,7 @@
-import 'package:ateam_flutter/core/constants.dart';
-import 'package:ateam_flutter/core/i18n.dart';
-import 'package:ateam_flutter/core/translations.dart';
-import 'package:ateam_flutter/models/models.dart';
+import 'package:arbor_flutter/core/constants.dart';
+import 'package:arbor_flutter/core/i18n.dart';
+import 'package:arbor_flutter/core/translations.dart';
+import 'package:arbor_flutter/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -120,7 +120,7 @@ void main() {
     test('Diff and terminal models parse', () {
       final summary = AgentDiffSummary.fromJson({
         'agent_id': 'a-1',
-        'branch': 'ateam/a',
+        'branch': 'arbor/a',
         'worktree_enabled': true,
         'files': [
           {'path': 'a.go', 'status': 'modified', 'additions': 2, 'deletions': 1}

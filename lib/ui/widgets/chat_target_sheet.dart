@@ -16,7 +16,7 @@ class ChatTargetSheet extends ConsumerWidget {
     final s = ref.watch(stringsProvider);
     final ws = ref.watch(workspaceProvider);
     final notifier = ref.read(workspaceProvider.notifier);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
 
     final activeProjectKey = ws.activeProjectKey.isNotEmpty
         ? ws.activeProjectKey
@@ -87,8 +87,8 @@ class ChatTargetSheet extends ConsumerWidget {
                             trailingText,
                             style: TextStyle(
                               fontSize: 10.5,
-                              fontFamily: ATeamFonts.mono,
-                              fontFamilyFallback: ATeamFonts.monoFallback,
+                              fontFamily: ArborFonts.mono,
+                              fontFamilyFallback: ArborFonts.monoFallback,
                               color: c.textMuted,
                             ),
                           ),

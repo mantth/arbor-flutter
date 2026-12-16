@@ -4,10 +4,10 @@ import 'fonts.dart';
 
 export 'fonts.dart';
 
-/// Design tokens aligned 1:1 with ATeam Web (`frontend/src/index.css`).
+/// Design tokens aligned 1:1 with Arbor Web (`frontend/src/index.css`).
 /// Neutral low-chroma surfaces + soft steel blue accent (`#5272A2`).
-class ATeamColors extends ThemeExtension<ATeamColors> {
-  const ATeamColors({
+class ArborColors extends ThemeExtension<ArborColors> {
+  const ArborColors({
     required this.canvas,
     required this.surface,
     required this.controlBg,
@@ -41,7 +41,7 @@ class ATeamColors extends ThemeExtension<ATeamColors> {
   final Color amber;
   final Color rose;
 
-  static const light = ATeamColors(
+  static const light = ArborColors(
     canvas: Color(0xFFF7F7F7), // slate-50
     surface: Color(0xFFFFFFFF), // white
     controlBg: Color(0xFFF3F3F3), // --control-bg
@@ -59,7 +59,7 @@ class ATeamColors extends ThemeExtension<ATeamColors> {
     rose: Color(0xFFE11D48),
   );
 
-  static const dark = ATeamColors(
+  static const dark = ArborColors(
     canvas: Color(0xFF111111), // slate-950
     surface: Color(0xFF181818), // slate-900
     controlBg: Color(0xFF242424), // --control-bg / slate-800
@@ -77,13 +77,13 @@ class ATeamColors extends ThemeExtension<ATeamColors> {
     rose: Color(0xFFFB7185),
   );
 
-  static ATeamColors of(BuildContext context) {
-    return Theme.of(context).extension<ATeamColors>() ??
+  static ArborColors of(BuildContext context) {
+    return Theme.of(context).extension<ArborColors>() ??
         (Theme.of(context).brightness == Brightness.dark ? dark : light);
   }
 
   @override
-  ATeamColors copyWith({
+  ArborColors copyWith({
     Color? canvas,
     Color? surface,
     Color? controlBg,
@@ -100,7 +100,7 @@ class ATeamColors extends ThemeExtension<ATeamColors> {
     Color? amber,
     Color? rose,
   }) {
-    return ATeamColors(
+    return ArborColors(
       canvas: canvas ?? this.canvas,
       surface: surface ?? this.surface,
       controlBg: controlBg ?? this.controlBg,
@@ -120,9 +120,9 @@ class ATeamColors extends ThemeExtension<ATeamColors> {
   }
 
   @override
-  ATeamColors lerp(covariant ThemeExtension<ATeamColors>? other, double t) {
-    if (other is! ATeamColors) return this;
-    return ATeamColors(
+  ArborColors lerp(covariant ThemeExtension<ArborColors>? other, double t) {
+    if (other is! ArborColors) return this;
+    return ArborColors(
       canvas: Color.lerp(canvas, other.canvas, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
       controlBg: Color.lerp(controlBg, other.controlBg, t)!,
@@ -142,9 +142,9 @@ class ATeamColors extends ThemeExtension<ATeamColors> {
   }
 }
 
-class ATeamTheme {
+class ArborTheme {
   static ThemeData light() {
-    const c = ATeamColors.light;
+    const c = ArborColors.light;
     final scheme = ColorScheme.light(
       primary: c.accent,
       onPrimary: Colors.white,
@@ -163,11 +163,11 @@ class ATeamTheme {
       useMaterial3: true,
       brightness: Brightness.light,
       colorScheme: scheme,
-      fontFamily: ATeamFonts.uiFamily,
-      fontFamilyFallback: ATeamFonts.uiFallback,
+      fontFamily: ArborFonts.uiFamily,
+      fontFamilyFallback: ArborFonts.uiFallback,
       scaffoldBackgroundColor: c.canvas,
       dividerColor: c.border,
-      extensions: const [ATeamColors.light],
+      extensions: const [ArborColors.light],
       cardTheme: CardThemeData(
         color: c.surface,
         elevation: 0,
@@ -191,8 +191,8 @@ class ATeamTheme {
         contentTextStyle: TextStyle(
           color: c.surface,
           fontSize: 12,
-          fontFamily: ATeamFonts.uiFamily,
-          fontFamilyFallback: ATeamFonts.uiFallback,
+          fontFamily: ArborFonts.uiFamily,
+          fontFamilyFallback: ArborFonts.uiFallback,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -253,7 +253,7 @@ class ATeamTheme {
   }
 
   static ThemeData dark() {
-    const c = ATeamColors.dark;
+    const c = ArborColors.dark;
     final scheme = ColorScheme.dark(
       primary: c.accent,
       onPrimary: Colors.white,
@@ -272,11 +272,11 @@ class ATeamTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: scheme,
-      fontFamily: ATeamFonts.uiFamily,
-      fontFamilyFallback: ATeamFonts.uiFallback,
+      fontFamily: ArborFonts.uiFamily,
+      fontFamilyFallback: ArborFonts.uiFallback,
       scaffoldBackgroundColor: c.canvas,
       dividerColor: c.border,
-      extensions: const [ATeamColors.dark],
+      extensions: const [ArborColors.dark],
       cardTheme: CardThemeData(
         color: c.surface,
         elevation: 0,
@@ -300,8 +300,8 @@ class ATeamTheme {
         contentTextStyle: TextStyle(
           color: c.surface,
           fontSize: 12,
-          fontFamily: ATeamFonts.uiFamily,
-          fontFamilyFallback: ATeamFonts.uiFallback,
+          fontFamily: ArborFonts.uiFamily,
+          fontFamilyFallback: ArborFonts.uiFallback,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),

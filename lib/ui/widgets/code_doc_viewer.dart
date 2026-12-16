@@ -134,7 +134,7 @@ class _CodeDocViewerState extends ConsumerState<CodeDocViewer> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
     final kind = detectFileKind(widget.file.name, widget.file.contentType);
     final effectiveView = kind.isMarkdown
@@ -203,7 +203,7 @@ class _CodeDocViewerState extends ConsumerState<CodeDocViewer> {
           const SizedBox(width: 5),
           Text(
             kind.language,
-            style: TextStyle(fontSize: 10.5, fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, color: c.textMuted),
+            style: TextStyle(fontSize: 10.5, fontFamily: ArborFonts.mono, fontFamilyFallback: ArborFonts.monoFallback, color: c.textMuted),
           ),
           const Spacer(),
           if (kind.isMarkdown) ...[
@@ -257,7 +257,7 @@ class _CodeDocViewerState extends ConsumerState<CodeDocViewer> {
             language: kind.language == 'plaintext' ? null : kind.language,
             theme: highlightTheme,
             padding: const EdgeInsets.all(6),
-            textStyle: const TextStyle(fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, fontSize: 11.5, height: 1.5),
+            textStyle: const TextStyle(fontFamily: ArborFonts.mono, fontFamilyFallback: ArborFonts.monoFallback, fontSize: 11.5, height: 1.5),
           ),
         ),
       );
@@ -285,7 +285,7 @@ class _CodeDocViewerState extends ConsumerState<CodeDocViewer> {
     required IconData icon,
     required VoidCallback onTap,
   }) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     return InkWell(
       borderRadius: BorderRadius.circular(5),
       onTap: onTap,

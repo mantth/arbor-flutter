@@ -188,10 +188,10 @@ class _TimelineRowState extends State<_TimelineRow> {
 
   @override
   Widget build(BuildContext context) {
-    final base = ATeamColors.of(context);
+    final base = ArborColors.of(context);
     final isDark = widget.dark || Theme.of(context).brightness == Brightness.dark;
     final c = isDark
-        ? ATeamColors.dark
+        ? ArborColors.dark
         : base;
     final item = widget.item;
 
@@ -273,8 +273,8 @@ class _TimelineRowState extends State<_TimelineRow> {
                     if (item.rawOutput != null) _formatJson(item.rawOutput),
                   ].join('\n---\n'),
                   style: TextStyle(
-                    fontFamily: ATeamFonts.mono,
-                    fontFamilyFallback: ATeamFonts.monoFallback,
+                    fontFamily: ArborFonts.mono,
+                    fontFamilyFallback: ArborFonts.monoFallback,
                     fontSize: 11,
                     color: c.textSecondary,
                   ),
@@ -321,8 +321,8 @@ class _TimelineRowState extends State<_TimelineRow> {
       return Text(
         item.text,
         style: TextStyle(
-          fontFamily: ATeamFonts.mono,
-          fontFamilyFallback: ATeamFonts.monoFallback,
+          fontFamily: ArborFonts.mono,
+          fontFamilyFallback: ArborFonts.monoFallback,
           fontSize: 11,
           color: c.rose,
         ),

@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/i18n.dart';
 import '../../core/server_profile.dart';
 import '../../providers/app_providers.dart';
-import '../../services/ateam_api.dart';
+import '../../services/arbor_api.dart';
 
 class ConnectScreen extends ConsumerStatefulWidget {
   const ConnectScreen({super.key});
@@ -46,7 +46,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
   }
 
   Future<bool> _verifyProfile(ServerProfile profile) async {
-    final api = ATeamApi(profile);
+    final api = ArborApi(profile);
     final health = await api.health();
     await api.me();
     setState(() {
@@ -172,7 +172,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
                             controller: _nameCtrl,
                             decoration: InputDecoration(
                               labelText: s.serverName,
-                              hintText: 'Local ATeam',
+                              hintText: 'Local Arbor',
                               prefixIcon: const Icon(Icons.label_outline_rounded, size: 18),
                             ),
                           ),

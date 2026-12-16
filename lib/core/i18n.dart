@@ -6,8 +6,8 @@ enum AppLang { zh, en }
 /// (connection screen, small compatibility aliases).
 const Map<String, Map<String, String>> _extra = {
   'zh': {
-    'appTitleLegacy': 'ATeam Hub',
-    'connectTitle': '连接到 ATeam 服务器',
+    'appTitleLegacy': 'Arbor Hub',
+    'connectTitle': '连接到 Arbor 服务器',
     'serverName': '连接名称',
     'serverUrl': '服务器地址',
     'accessToken': '访问令牌 (Token)',
@@ -140,8 +140,8 @@ const Map<String, Map<String, String>> _extra = {
     'editProfile': '编辑连接',
   },
   'en': {
-    'appTitleLegacy': 'ATeam Hub',
-    'connectTitle': 'Connect to ATeam Server',
+    'appTitleLegacy': 'Arbor Hub',
+    'connectTitle': 'Connect to Arbor Server',
     'serverName': 'Profile Name',
     'serverUrl': 'Server URL',
     'accessToken': 'Access Token',
@@ -412,6 +412,6 @@ class S {
       t('dmSessionDefaultName', {'n': index});
 
   String removeSessionConfirm(String name) => isZh
-      ? '仅从 ATeam 侧边栏移除「$name」，不会删除 Agent 侧的会话。'
-      : 'Remove "$name" from the ATeam sidebar only? The session on the agent side will not be deleted.';
+      ? '仅从 Arbor 侧边栏移除「$name」，不会删除 Agent 侧的会话。'
+      : 'Remove "$name" from the Arbor sidebar only? The session on the agent side will not be deleted.';
 }

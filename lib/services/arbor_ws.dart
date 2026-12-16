@@ -5,11 +5,11 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../core/server_profile.dart';
 
-typedef ATeamWsEventHandler = void Function(String type, dynamic payload);
-typedef ATeamWsStatusHandler = void Function(bool connected);
+typedef ArborWsEventHandler = void Function(String type, dynamic payload);
+typedef ArborWsStatusHandler = void Function(bool connected);
 
-class ATeamWebSocket {
-  ATeamWebSocket({
+class ArborWebSocket {
+  ArborWebSocket({
     required this.profile,
     required this.teamId,
     required this.onEvent,
@@ -18,8 +18,8 @@ class ATeamWebSocket {
 
   final ServerProfile profile;
   final String teamId;
-  final ATeamWsEventHandler onEvent;
-  final ATeamWsStatusHandler onStatusChanged;
+  final ArborWsEventHandler onEvent;
+  final ArborWsStatusHandler onStatusChanged;
 
   WebSocketChannel? _channel;
   StreamSubscription<dynamic>? _sub;
@@ -100,8 +100,8 @@ typedef TerminalEventHandler = void Function(Map<String, dynamic> event);
 typedef TerminalStatusHandler = void Function(bool connected);
 
 /// WebSocket client for persistent agent terminals and generic local shells.
-class ATeamTerminalSocket {
-  ATeamTerminalSocket({
+class ArborTerminalSocket {
+  ArborTerminalSocket({
     required this.profile,
     required this.teamId,
     this.agentId,

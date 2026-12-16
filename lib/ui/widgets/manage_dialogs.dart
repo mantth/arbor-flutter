@@ -13,7 +13,7 @@ Future<bool> showDeleteConfirmDialog(
   required String name,
 }) async {
   final s = ref.read(stringsProvider);
-  final c = ATeamColors.of(context);
+  final c = ArborColors.of(context);
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -102,7 +102,7 @@ class _TeamDialogState extends ConsumerState<_TeamDialog> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     return AlertDialog(
       title: Text(widget.editing != null ? s.editTeam : s.newTeam),
       content: SizedBox(
@@ -214,7 +214,7 @@ class _ProjectDialogState extends ConsumerState<_ProjectDialog> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     return AlertDialog(
       title: Text(widget.editing != null ? s.editProject : s.newProject),
       content: SizedBox(
@@ -232,7 +232,7 @@ class _ProjectDialogState extends ConsumerState<_ProjectDialog> {
             TextField(
               controller: _keyCtrl,
               readOnly: widget.editing != null,
-              style: const TextStyle(fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, fontSize: 12),
+              style: const TextStyle(fontFamily: ArborFonts.mono, fontFamilyFallback: ArborFonts.monoFallback, fontSize: 12),
               decoration: InputDecoration(hintText: s.t('projectKeyPlaceholder')),
             ),
             const SizedBox(height: 10),
@@ -334,7 +334,7 @@ class _ChatGroupDialogState extends ConsumerState<_ChatGroupDialog> {
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
     final agents = ref.watch(workspaceProvider.select((ws) => ws.agents));
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
 
     return AlertDialog(
       title: Text(widget.editing != null ? s.editGroup : s.newGroup),
@@ -524,7 +524,7 @@ class _AgentDialogState extends ConsumerState<_AgentDialog> {
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
     final projects = ref.watch(workspaceProvider.select((ws) => ws.projects));
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
 
     return AlertDialog(
       title: Text(widget.editing != null ? s.editAgent : s.newAgent),
@@ -638,7 +638,7 @@ class _NewTextFileDialogState extends ConsumerState<_NewTextFileDialog> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     return AlertDialog(
       title: Text(s.newFile),
       content: SizedBox(

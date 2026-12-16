@@ -120,9 +120,9 @@ class _SessionSettingsDialogState
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 12,
-                        fontFamily: sid.isEmpty ? null : ATeamFonts.mono,
+                        fontFamily: sid.isEmpty ? null : ArborFonts.mono,
                         fontFamilyFallback:
-                            sid.isEmpty ? null : ATeamFonts.monoFallback,
+                            sid.isEmpty ? null : ArborFonts.monoFallback,
                         color: cs.onSurfaceVariant,
                       ),
                     ),

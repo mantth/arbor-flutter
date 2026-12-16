@@ -134,7 +134,7 @@ class _AgentFormDialogState extends ConsumerState<_AgentFormDialog> {
     showAppModal<void>(
       context,
       builder: (ctx, isSheet) {
-        final c = ATeamColors.of(ctx);
+        final c = ArborColors.of(ctx);
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -157,7 +157,7 @@ class _AgentFormDialogState extends ConsumerState<_AgentFormDialog> {
                     ),
                     child: SelectableText(
                       agent.token,
-                      style: const TextStyle(fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, fontSize: 11.5),
+                      style: const TextStyle(fontFamily: ArborFonts.mono, fontFamilyFallback: ArborFonts.monoFallback, fontSize: 11.5),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -194,7 +194,7 @@ class _AgentFormDialogState extends ConsumerState<_AgentFormDialog> {
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
     final ws = ref.watch(workspaceProvider);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final roleNames = <String>{
       ...kRolePresetPermissions.keys,
       ...ws.roles.map((r) => r.name),
@@ -362,7 +362,7 @@ class _AgentFormDialogState extends ConsumerState<_AgentFormDialog> {
   }
 
   Widget _chip(BuildContext context, String label, bool selected, VoidCallback onTap) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     return Material(
       color: selected ? c.accentSoft : c.controlBg,
       borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -447,7 +447,7 @@ class _AgentRuntimeDialogState extends ConsumerState<_AgentRuntimeDialog> {
   }
 
   Future<void> _detect() async {
-    final api = ref.read(ateamApiProvider);
+    final api = ref.read(arborApiProvider);
     if (api == null) return;
     setState(() => _detecting = true);
     try {
@@ -463,7 +463,7 @@ class _AgentRuntimeDialogState extends ConsumerState<_AgentRuntimeDialog> {
   }
 
   Future<void> _test() async {
-    final api = ref.read(ateamApiProvider);
+    final api = ref.read(arborApiProvider);
     if (api == null || _runtime == 'external') return;
     setState(() {
       _testing = true;
@@ -533,7 +533,7 @@ class _AgentRuntimeDialogState extends ConsumerState<_AgentRuntimeDialog> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -618,8 +618,8 @@ class _AgentRuntimeDialogState extends ConsumerState<_AgentRuntimeDialog> {
                                     : s.t('notFound'),
                                 style: TextStyle(
                                   fontSize: 10,
-                                  fontFamily: ATeamFonts.mono,
-                                  fontFamilyFallback: ATeamFonts.monoFallback,
+                                  fontFamily: ArborFonts.mono,
+                                  fontFamilyFallback: ArborFonts.monoFallback,
                                   color: c.textMuted,
                                 ),
                               ),
@@ -656,7 +656,7 @@ class _AgentRuntimeDialogState extends ConsumerState<_AgentRuntimeDialog> {
                 const SizedBox(height: 8),
                 TextField(
                   controller: _dirCtrl,
-                  style: const TextStyle(fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, fontSize: 12),
+                  style: const TextStyle(fontFamily: ArborFonts.mono, fontFamilyFallback: ArborFonts.monoFallback, fontSize: 12),
                   decoration: InputDecoration(hintText: s.workingDir),
                 ),
                 const SizedBox(height: 8),
@@ -679,7 +679,7 @@ class _AgentRuntimeDialogState extends ConsumerState<_AgentRuntimeDialog> {
                       child: TextField(
                         controller: _envCtrl,
                         maxLines: 2,
-                        style: const TextStyle(fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, fontSize: 11),
+                        style: const TextStyle(fontFamily: ArborFonts.mono, fontFamilyFallback: ArborFonts.monoFallback, fontSize: 11),
                         decoration: const InputDecoration(hintText: 'ENV=VALUE'),
                       ),
                     ),
@@ -755,7 +755,7 @@ class _AgentRuntimeDialogState extends ConsumerState<_AgentRuntimeDialog> {
     bool value,
     ValueChanged<bool>? onChanged,
   ) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     return Row(
       children: [
         Expanded(
@@ -806,7 +806,7 @@ class _AgentAccessDialogState extends ConsumerState<_AgentAccessDialog> {
   }
 
   Future<void> _load() async {
-    final api = ref.read(ateamApiProvider);
+    final api = ref.read(arborApiProvider);
     final teamId = ref.read(workspaceProvider).selectedTeamId;
     final s = ref.read(stringsProvider);
     if (api == null || teamId == null) return;
@@ -834,7 +834,7 @@ class _AgentAccessDialogState extends ConsumerState<_AgentAccessDialog> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final plugins = _info?.plugins ?? const <AccessPlugin>[];
     final active = plugins.where((p) => p.id == _activePluginId).cast<AccessPlugin?>().firstWhere((p) => true, orElse: () => null);
 
@@ -897,8 +897,8 @@ class _AgentAccessDialogState extends ConsumerState<_AgentAccessDialog> {
                                 child: SelectableText(
                                   active.content,
                                   style: TextStyle(
-                                    fontFamily: ATeamFonts.mono,
-                                    fontFamilyFallback: ATeamFonts.monoFallback,
+                                    fontFamily: ArborFonts.mono,
+                                    fontFamilyFallback: ArborFonts.monoFallback,
                                     fontSize: 11,
                                     height: 1.45,
                                     color: c.textPrimary,
@@ -933,7 +933,7 @@ class _AgentAccessDialogState extends ConsumerState<_AgentAccessDialog> {
                                     onPressed: _syncing
                                         ? null
                                         : () async {
-                                            final api = ref.read(ateamApiProvider);
+                                            final api = ref.read(arborApiProvider);
                                             final teamId = ref.read(workspaceProvider).selectedTeamId;
                                             final target = _info!.syncTargets.first;
                                             if (api == null || teamId == null) return;
@@ -1041,7 +1041,7 @@ class _RolesManagerDialogState extends ConsumerState<_RolesManagerDialog> {
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
     final ws = ref.watch(workspaceProvider);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1077,8 +1077,8 @@ class _RolesManagerDialogState extends ConsumerState<_RolesManagerDialog> {
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
-                                    fontFamily: ATeamFonts.mono,
-                                    fontFamilyFallback: ATeamFonts.monoFallback,
+                                    fontFamily: ArborFonts.mono,
+                                    fontFamilyFallback: ArborFonts.monoFallback,
                                     color: c.textPrimary,
                                   ),
                                 ),

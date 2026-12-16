@@ -3,8 +3,8 @@ import 'package:dio/dio.dart';
 import '../core/server_profile.dart';
 import '../models/models.dart';
 
-class ATeamApiException implements Exception {
-  ATeamApiException(this.message, {this.statusCode});
+class ArborApiException implements Exception {
+  ArborApiException(this.message, {this.statusCode});
 
   final String message;
   final int? statusCode;
@@ -13,8 +13,8 @@ class ATeamApiException implements Exception {
   String toString() => message;
 }
 
-class ATeamApi {
-  ATeamApi(this.profile, {this.actorName = ''})
+class ArborApi {
+  ArborApi(this.profile, {this.actorName = ''})
       : _dio = Dio(
           BaseOptions(
             baseUrl: profile.normalizedBaseUrl,
@@ -54,9 +54,9 @@ class ATeamApi {
       final status = e.response?.statusCode;
       final data = e.response?.data;
       if (data is Map && data['error'] is String && (data['error'] as String).isNotEmpty) {
-        throw ATeamApiException(data['error'] as String, statusCode: status);
+        throw ArborApiException(data['error'] as String, statusCode: status);
       }
-      throw ATeamApiException(e.message ?? 'Network error', statusCode: status);
+      throw ArborApiException(e.message ?? 'Network error', statusCode: status);
     }
   }
 

@@ -194,7 +194,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
       context,
       builder: (ctx, isSheet) => StatefulBuilder(
         builder: (ctx, setModalState) {
-          final c = ATeamColors.of(ctx);
+          final c = ArborColors.of(ctx);
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -253,8 +253,8 @@ class _ChatViewState extends ConsumerState<ChatView> {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 11.5,
-                                    fontFamily: ATeamFonts.mono,
-                                    fontFamilyFallback: ATeamFonts.monoFallback,
+                                    fontFamily: ArborFonts.mono,
+                                    fontFamilyFallback: ArborFonts.monoFallback,
                                     color: c.textPrimary,
                                   ),
                                 ),
@@ -275,7 +275,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
 
   Future<void> _showCreateDmSession(Agent agent, String? projectKey) async {
     final s = ref.read(stringsProvider);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final titleCtrl = TextEditingController();
     final dirCtrl = TextEditingController(text: agent.workingDir);
     var worktree = agent.worktreeEnabled;
@@ -395,7 +395,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
   Future<void> _showComposerOptions() async {
     final s = ref.read(stringsProvider);
     final ws = ref.read(workspaceProvider);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final isChatroom = ws.dmAgentId == null && ws.activeGroupId == null;
     final memberQueryCtrl = TextEditingController();
     await showAppModal<void>(
@@ -621,7 +621,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
     required bool selected,
     required VoidCallback onTap,
   }) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     return Material(
       color: selected ? c.accentSoft : c.controlBg,
       borderRadius: BorderRadius.circular(AppRadius.md),
@@ -656,7 +656,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
       context,
       builder: (ctx, isSheet) => StatefulBuilder(
         builder: (ctx, setModalState) {
-          final c = ATeamColors.of(ctx);
+          final c = ArborColors.of(ctx);
           return Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -886,7 +886,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
 
   Widget _buildChannelTitleBar(
     BuildContext context,
-    ATeamColors c,
+    ArborColors c,
     S s,
     WorkspaceState ws,
     String? sessionBadge,
@@ -1198,7 +1198,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
   }
 
   Widget _buildHistoryHeader(
-    ATeamColors c,
+    ArborColors c,
     S s,
     WorkspaceState ws,
     WorkspaceNotifier notifier,
@@ -1338,7 +1338,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
     final isDm = ws.dmAgent != null;
     final isGroup = ws.activeGroup != null;
     final sendOnEnter = settings.sendOnEnter;
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
 
     final titleBar = _buildChannelTitleBar(context, c, s, ws, sessionBadge, notifier);
 
@@ -1875,7 +1875,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
     );
   }
 
-  Widget _buildTargetSummaries(BuildContext context, S s, ATeamColors c) {
+  Widget _buildTargetSummaries(BuildContext context, S s, ArborColors c) {
     final ws = ref.read(workspaceProvider);
     final items = <Widget>[];
     if (_targetType != 'team' || _selectedAgentIds.isNotEmpty || _targetRole.isNotEmpty) {
@@ -1913,7 +1913,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
   }
 
   Widget _summaryChip(BuildContext context, IconData icon, String label, VoidCallback onTap) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     return InkWell(
       borderRadius: BorderRadius.circular(6),
       onTap: onTap,
@@ -1963,7 +1963,7 @@ class _MessageItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
 
     if (message.senderType == 'system') {
       return Padding(
@@ -2141,7 +2141,7 @@ class _MessageItem extends StatelessWidget {
                                           f.name,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(fontSize: 10.5, fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, color: c.textPrimary),
+                                          style: TextStyle(fontSize: 10.5, fontFamily: ArborFonts.mono, fontFamilyFallback: ArborFonts.monoFallback, color: c.textPrimary),
                                         ),
                                       ),
                                       const SizedBox(width: 4),
@@ -2231,7 +2231,7 @@ class _MessageItem extends StatelessWidget {
   }
 
   Widget _actionBtn(
-    ATeamColors c,
+    ArborColors c,
     IconData icon,
     String tooltip,
     VoidCallback onTap, {
@@ -2263,7 +2263,7 @@ class _DeliveryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final color = switch (delivery.status) {
       'acked' || 'delivered' => c.emerald,
       'awaiting_approval' => c.amber,
@@ -2309,7 +2309,7 @@ class _LiveRunCardState extends State<_LiveRunCard> {
 
   @override
   Widget build(BuildContext context) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final run = widget.run;
     final name = run.agentName.isNotEmpty ? run.agentName : run.agentId;
     final chunks = widget.chunks;

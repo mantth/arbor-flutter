@@ -32,7 +32,7 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final bg = color ?? c.surface;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),
@@ -81,7 +81,7 @@ class AppIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final fg = color ?? (active ? Colors.white : c.textSecondary);
     final bg = background ?? (active ? c.accent : Colors.transparent);
     final button = Material(
@@ -126,7 +126,7 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final bg = switch (tone) {
       AppButtonTone.primary => c.accent,
       AppButtonTone.secondary => c.controlBg,
@@ -197,7 +197,7 @@ class PillBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final bg = color ?? c.controlBg;
     final fg = textColor ?? c.textSecondary;
     return Container(
@@ -236,7 +236,7 @@ class PageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: showDivider
@@ -298,7 +298,7 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -338,7 +338,7 @@ class ErrorBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -402,7 +402,7 @@ class AppSelect<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final current = options.where((o) => o.value == value).toList();
     final label = current.isNotEmpty ? current.first.label : (placeholder ?? '');
     final widget = PopupMenuButton<T>(
@@ -486,7 +486,7 @@ Future<T?> showAppModal<T>(
       enableDrag: dismissible,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
-        final c = ATeamColors.of(ctx);
+        final c = ArborColors.of(ctx);
         return Padding(
           padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
           child: Material(
@@ -510,7 +510,7 @@ Future<T?> showAppModal<T>(
     context: context,
     barrierDismissible: dismissible,
     builder: (ctx) {
-      final c = ATeamColors.of(ctx);
+      final c = ArborColors.of(ctx);
       return Dialog(
         backgroundColor: c.surface,
         insetPadding: const EdgeInsets.all(24),
@@ -540,7 +540,7 @@ class AppModalHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 14, 12, 10),
       child: Row(
@@ -579,7 +579,7 @@ Future<bool> showAppConfirm(
   String cancelLabel = 'Cancel',
   bool danger = false,
 }) async {
-  final c = ATeamColors.of(context);
+  final c = ArborColors.of(context);
   final result = await showAppModal<bool>(
     context,
     builder: (ctx, isSheet) => Padding(

@@ -14,7 +14,7 @@ Future<void> main() async {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
       ],
-      child: const ATeamApp(),
+      child: const ArborApp(),
     ),
   );
 }

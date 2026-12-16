@@ -11,10 +11,10 @@ import '../../core/theme.dart';
 import '../../models/models.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/workspace_provider.dart';
-import '../../services/ateam_ws.dart';
+import '../../services/arbor_ws.dart';
 import '../widgets/app_components.dart';
 
-const _kTerminalShellKey = 'ateam.terminal_shell_id';
+const _kTerminalShellKey = 'arbor.terminal_shell_id';
 
 class TerminalPanel extends ConsumerStatefulWidget {
   const TerminalPanel({
@@ -40,7 +40,7 @@ class TerminalPanel extends ConsumerStatefulWidget {
 
 class _TerminalPanelState extends ConsumerState<TerminalPanel> {
   late Terminal _terminal;
-  ATeamTerminalSocket? _socket;
+  ArborTerminalSocket? _socket;
   Timer? _statusTimer;
   Timer? _resizeDebounce;
 
@@ -91,7 +91,7 @@ class _TerminalPanelState extends ConsumerState<TerminalPanel> {
   }
 
   Future<void> _loadShells() async {
-    final api = ref.read(ateamApiProvider);
+    final api = ref.read(arborApiProvider);
     if (api == null) {
       return;
     }
@@ -114,7 +114,7 @@ class _TerminalPanelState extends ConsumerState<TerminalPanel> {
   }
 
   Future<void> _refreshAgentStatus() async {
-    final api = ref.read(ateamApiProvider);
+    final api = ref.read(arborApiProvider);
     final teamId = ref.read(workspaceProvider).selectedTeamId ?? widget.teamId;
     if (api == null) return;
     try {
@@ -141,7 +141,7 @@ class _TerminalPanelState extends ConsumerState<TerminalPanel> {
     if (profile == null) return;
     _disposeSocket();
     final teamId = ref.read(workspaceProvider).selectedTeamId ?? widget.teamId;
-    final socket = ATeamTerminalSocket(
+    final socket = ArborTerminalSocket(
       profile: profile,
       teamId: teamId,
       agentId: widget.shell ? null : widget.agentId,
@@ -344,7 +344,7 @@ class _TerminalPanelState extends ConsumerState<TerminalPanel> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
     final agent = widget.agent;
     final title = widget.shell
@@ -467,8 +467,8 @@ class _TerminalPanelState extends ConsumerState<TerminalPanel> {
                       theme: _terminalTheme(context),
                       textStyle: const TerminalStyle(
                         fontSize: 13,
-                        fontFamily: ATeamFonts.mono,
-                        fontFamilyFallback: ATeamFonts.monoFallback,
+                        fontFamily: ArborFonts.mono,
+                        fontFamilyFallback: ArborFonts.monoFallback,
                       ),
                       padding: const EdgeInsets.all(8),
                       autofocus: false,
@@ -542,7 +542,7 @@ class _TerminalPanelState extends ConsumerState<TerminalPanel> {
                   _command!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 10, fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, color: c.textMuted),
+                  style: TextStyle(fontSize: 10, fontFamily: ArborFonts.mono, fontFamilyFallback: ArborFonts.monoFallback, color: c.textMuted),
                 ),
               ),
             ),

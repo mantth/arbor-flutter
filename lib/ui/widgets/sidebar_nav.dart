@@ -34,7 +34,7 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
     required Future<void> Function() onDelete,
   }) async {
     final s = ref.read(stringsProvider);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -66,13 +66,13 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
     final notifier = ref.read(workspaceProvider.notifier);
     final profile =
         ref.watch(serverStoreProvider.select((st) => st.activeProfile));
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
 
     return Container(
       color: c.surface,
       child: Column(
         children: [
-          // Brand Header (mirrors Web: icon + ATeam Hub + Live dot + collapse)
+          // Brand Header (mirrors Web: icon + Arbor Hub + Live dot + collapse)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 10, 12),
             child: Row(
@@ -274,7 +274,7 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
 
   Widget _buildTeamBranch(
     BuildContext context,
-    ATeamColors c,
+    ArborColors c,
     S s,
     WorkspaceState ws,
     WorkspaceNotifier notifier,
@@ -342,8 +342,8 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
                       '${team.agentCount}',
                       style: TextStyle(
                         fontSize: 10.5,
-                        fontFamily: ATeamFonts.mono,
-                        fontFamilyFallback: ATeamFonts.monoFallback,
+                        fontFamily: ArborFonts.mono,
+                        fontFamilyFallback: ArborFonts.monoFallback,
                         color: c.textMuted,
                       ),
                     ),
@@ -504,7 +504,7 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
 
   Widget _buildProjectBranch(
     BuildContext context,
-    ATeamColors c,
+    ArborColors c,
     S s,
     WorkspaceState ws,
     WorkspaceNotifier notifier,
@@ -575,8 +575,8 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
                     '${project.agentCount}',
                     style: TextStyle(
                       fontSize: 10,
-                      fontFamily: ATeamFonts.mono,
-                      fontFamilyFallback: ATeamFonts.monoFallback,
+                      fontFamily: ArborFonts.mono,
+                      fontFamilyFallback: ArborFonts.monoFallback,
                       color: c.textMuted,
                     ),
                   ),
@@ -620,7 +620,7 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
 
   Widget _buildChannelItems(
     BuildContext context,
-    ATeamColors c,
+    ArborColors c,
     S s,
     WorkspaceState ws,
     WorkspaceNotifier notifier, {
@@ -691,7 +691,7 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
 
   Widget _buildGroupItem(
     BuildContext context,
-    ATeamColors c,
+    ArborColors c,
     S s,
     WorkspaceState ws,
     WorkspaceNotifier notifier,
@@ -805,7 +805,7 @@ class _SidebarNavState extends ConsumerState<SidebarNav> {
 
   Widget _buildDmItem(
     BuildContext context,
-    ATeamColors c,
+    ArborColors c,
     S s,
     WorkspaceState ws,
     WorkspaceNotifier notifier,
@@ -940,7 +940,7 @@ class _TreeLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 8, 4, 3),
       child: Row(
@@ -991,7 +991,7 @@ class _SolidActiveRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final bg = !selected
         ? Colors.transparent
         : (softActive ? c.accentSoft : c.accent);
@@ -1055,7 +1055,7 @@ class _SessionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final fg = selected ? Colors.white : c.textSecondary;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 1),
@@ -1119,7 +1119,7 @@ class _TeamTabRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final fg = selected ? Colors.white : c.textSecondary;
     return Material(
       color: selected ? c.accent : Colors.transparent,
@@ -1193,7 +1193,7 @@ class _IconBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     return Tooltip(
       message: tooltip,
       child: InkWell(
@@ -1224,7 +1224,7 @@ class _MiniIconBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     return Tooltip(
       message: tooltip,
       child: InkWell(

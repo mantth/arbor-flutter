@@ -109,7 +109,7 @@ class _ApprovalsViewState extends ConsumerState<ApprovalsView> {
     final s = ref.watch(stringsProvider);
     final ws = ref.watch(workspaceProvider);
     final notifier = ref.read(workspaceProvider.notifier);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
 
     final projectApprovals = ws.activeProjectKey.isEmpty
         ? ws.approvals
@@ -268,8 +268,8 @@ class _ApprovalsViewState extends ConsumerState<ApprovalsView> {
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
-                                    fontFamily: ATeamFonts.mono,
-                                    fontFamilyFallback: ATeamFonts.monoFallback,
+                                    fontFamily: ArborFonts.mono,
+                                    fontFamilyFallback: ArborFonts.monoFallback,
                                     color: c.textPrimary,
                                   ),
                                 ),
@@ -279,8 +279,8 @@ class _ApprovalsViewState extends ConsumerState<ApprovalsView> {
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
-                                    fontFamily: ATeamFonts.mono,
-                                    fontFamilyFallback: ATeamFonts.monoFallback,
+                                    fontFamily: ArborFonts.mono,
+                                    fontFamilyFallback: ArborFonts.monoFallback,
                                     color: c.textPrimary,
                                   ),
                                 ),
@@ -374,8 +374,8 @@ class _ApprovalsViewState extends ConsumerState<ApprovalsView> {
                                                         '${f.name} v${f.version}',
                                                         style: TextStyle(
                                                           fontSize: 11,
-                                                          fontFamily: ATeamFonts.mono,
-                                                          fontFamilyFallback: ATeamFonts.monoFallback,
+                                                          fontFamily: ArborFonts.mono,
+                                                          fontFamilyFallback: ArborFonts.monoFallback,
                                                           color: c.textPrimary,
                                                         ),
                                                       ),
@@ -480,7 +480,7 @@ class _ApprovalsViewState extends ConsumerState<ApprovalsView> {
     bool active,
     VoidCallback onTap,
   ) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     return InkWell(
       borderRadius: BorderRadius.circular(AppRadius.sm),
       onTap: onTap,

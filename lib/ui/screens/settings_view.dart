@@ -7,7 +7,7 @@ import '../../core/theme.dart';
 import '../../models/models.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/workspace_provider.dart';
-import '../../services/ateam_api.dart';
+import '../../services/arbor_api.dart';
 import '../widgets/app_components.dart';
 
 class SettingsView extends ConsumerStatefulWidget {
@@ -47,7 +47,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
   }
 
   Future<void> _scanLocal() async {
-    final api = ref.read(ateamApiProvider);
+    final api = ref.read(arborApiProvider);
     if (api == null) return;
     setState(() => _scanning = true);
     try {
@@ -74,7 +74,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
   }
 
   Future<void> _saveMcp() async {
-    final api = ref.read(ateamApiProvider);
+    final api = ref.read(arborApiProvider);
     if (api == null) return;
     int port = 0;
     if (_mcpMode == 'fixed') {
@@ -135,7 +135,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                 baseUrl: urlCtrl.text.trim(),
                 token: tokenCtrl.text.trim(),
               );
-              final api = ATeamApi(draft);
+              final api = ArborApi(draft);
               final health = await api.health();
               await api.me();
               setModalState(() {
@@ -164,7 +164,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                 baseUrl: urlCtrl.text.trim(),
                 token: tokenCtrl.text.trim(),
               );
-              final api = ATeamApi(draft);
+              final api = ArborApi(draft);
               await api.health();
               await api.me();
               await store.saveAndConnect(draft);
@@ -214,8 +214,8 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                           style: TextStyle(
                             fontSize: 11.5,
                             color: isError
-                                ? ATeamColors.of(ctx).rose
-                                : ATeamColors.of(ctx).emerald,
+                                ? ArborColors.of(ctx).rose
+                                : ArborColors.of(ctx).emerald,
                           ),
                         ),
                       ],
@@ -266,7 +266,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     final settings = ref.watch(appSettingsProvider);
     final store = ref.watch(serverStoreProvider);
     final ws = ref.watch(workspaceProvider);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     if (!_actorInitialized) {
       _actorInitialized = true;
       _actorCtrl.text = settings.actorName;
@@ -414,8 +414,8 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
                                               fontSize: 10.5,
-                                              fontFamily: ATeamFonts.mono,
-                                              fontFamilyFallback: ATeamFonts.monoFallback,
+                                              fontFamily: ArborFonts.mono,
+                                              fontFamilyFallback: ArborFonts.monoFallback,
                                               color: c.textMuted,
                                             ),
                                           ),
@@ -478,7 +478,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                                 ),
                                 child: SelectableText(
                                   _mcp!.mcpUrl,
-                                  style: TextStyle(fontSize: 11.5, fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, color: c.textSecondary),
+                                  style: TextStyle(fontSize: 11.5, fontFamily: ArborFonts.mono, fontFamilyFallback: ArborFonts.monoFallback, color: c.textSecondary),
                                 ),
                               ),
                             segmented(
@@ -740,7 +740,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                                               Text(rt.label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: c.textPrimary)),
                                               Text(
                                                 rt.available ? (rt.version.isNotEmpty ? rt.version : rt.binaryPath) : s.t('notFound'),
-                                                style: TextStyle(fontSize: 10, fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, color: c.textMuted),
+                                                style: TextStyle(fontSize: 10, fontFamily: ArborFonts.mono, fontFamilyFallback: ArborFonts.monoFallback, color: c.textMuted),
                                               ),
                                             ],
                                           ),
@@ -780,7 +780,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
   }
 
   Widget _statusTile(BuildContext context, String label, String value, {bool? ok}) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     return Container(
       width: 150,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -799,8 +799,8 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 11.5,
-              fontFamily: ATeamFonts.mono,
-              fontFamilyFallback: ATeamFonts.monoFallback,
+              fontFamily: ArborFonts.mono,
+              fontFamilyFallback: ArborFonts.monoFallback,
               fontWeight: FontWeight.w600,
               color: ok == false ? c.rose : c.textPrimary,
             ),

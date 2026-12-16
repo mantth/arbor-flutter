@@ -56,7 +56,7 @@ class RightSidebar extends ConsumerWidget {
     final s = ref.watch(stringsProvider);
     final settings = ref.watch(appSettingsProvider);
     final ws = ref.watch(workspaceProvider);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final visible =
         kSidebarPanels.where((p) => !settings.disabledSidebarPanels.contains(p.id)).toList();
     if (visible.isEmpty) return const SizedBox.shrink();

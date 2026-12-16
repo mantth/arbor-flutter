@@ -70,7 +70,7 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
     final s = ref.watch(stringsProvider);
     final settings = ref.watch(appSettingsProvider);
     final notifier = ref.read(workspaceProvider.notifier);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -384,7 +384,7 @@ class _CollapsedRail extends ConsumerWidget {
     final s = ref.watch(stringsProvider);
     final ws = ref.watch(workspaceProvider);
     final notifier = ref.read(workspaceProvider.notifier);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
 
     return Container(
       width: 58,
@@ -552,7 +552,7 @@ class _RailTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Stack(

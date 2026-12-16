@@ -3,8 +3,8 @@ import 'package:flutter/widgets.dart';
 
 /// Font stacks and text-metric helpers tuned for consistent rendering
 /// across platforms, especially Windows.
-class ATeamFonts {
-  ATeamFonts._();
+class ArborFonts {
+  ArborFonts._();
 
   static bool get isWindows =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
@@ -49,8 +49,8 @@ class ATeamFonts {
 
 /// Wraps another [TextScaler] and rounds the resulting font size to the
 /// nearest integer physical pixel.
-class ATeamPixelSnappedTextScaler extends TextScaler {
-  const ATeamPixelSnappedTextScaler(this.base, this.devicePixelRatio);
+class ArborPixelSnappedTextScaler extends TextScaler {
+  const ArborPixelSnappedTextScaler(this.base, this.devicePixelRatio);
 
   final TextScaler base;
   final double devicePixelRatio;
@@ -72,7 +72,7 @@ class ATeamPixelSnappedTextScaler extends TextScaler {
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        other is ATeamPixelSnappedTextScaler &&
+        other is ArborPixelSnappedTextScaler &&
             other.base == base &&
             other.devicePixelRatio == devicePixelRatio;
   }

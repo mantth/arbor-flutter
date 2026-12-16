@@ -7,8 +7,8 @@ import 'providers/app_providers.dart';
 import 'ui/screens/connect_screen.dart';
 import 'ui/screens/workspace_screen.dart';
 
-class ATeamApp extends ConsumerWidget {
-  const ATeamApp({super.key});
+class ArborApp extends ConsumerWidget {
+  const ArborApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,21 +21,21 @@ class ATeamApp extends ConsumerWidget {
         : const Locale('en', 'US');
 
     return MaterialApp(
-      title: 'ATeam',
+      title: 'Arbor',
       debugShowCheckedModeBanner: false,
-      theme: ATeamTheme.light(),
-      darkTheme: ATeamTheme.dark(),
+      theme: ArborTheme.light(),
+      darkTheme: ArborTheme.dark(),
       themeMode: settings.themeMode,
       locale: locale,
       supportedLocales: const [Locale('zh', 'CN'), Locale('en', 'US')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) {
         if (child == null) return const SizedBox.shrink();
-        if (!ATeamFonts.snapTextMetrics) return child;
+        if (!ArborFonts.snapTextMetrics) return child;
         final mediaQuery = MediaQuery.of(context);
         return MediaQuery(
           data: mediaQuery.copyWith(
-            textScaler: ATeamPixelSnappedTextScaler(
+            textScaler: ArborPixelSnappedTextScaler(
               mediaQuery.textScaler,
               mediaQuery.devicePixelRatio,
             ),

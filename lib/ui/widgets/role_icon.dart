@@ -101,14 +101,14 @@ class RoleIcon extends StatelessWidget {
     return Icon(
       roleIconData(role),
       size: size,
-      color: color ?? ATeamColorsFallback.of(context).textSecondary,
+      color: color ?? ArborColorsFallback.of(context).textSecondary,
     );
   }
 }
 
 /// Small indirection so widgets can resolve colors without importing the theme
 /// file everywhere.
-class ATeamColorsFallback {
+class ArborColorsFallback {
   static dynamic of(BuildContext context) => _FallbackColors(context);
 }
 

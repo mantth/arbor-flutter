@@ -45,7 +45,7 @@ class _FileDiffPanelState extends ConsumerState<FileDiffPanel> {
   }
 
   Future<void> _loadSummary(String teamId, String agentId) async {
-    final api = ref.read(ateamApiProvider);
+    final api = ref.read(arborApiProvider);
     if (api == null) return;
     setState(() {
       _loadingSummary = true;
@@ -75,7 +75,7 @@ class _FileDiffPanelState extends ConsumerState<FileDiffPanel> {
   }
 
   Future<void> _loadFile(String teamId, String agentId, String path) async {
-    final api = ref.read(ateamApiProvider);
+    final api = ref.read(arborApiProvider);
     if (api == null) return;
     setState(() {
       _loadingFile = true;
@@ -101,7 +101,7 @@ class _FileDiffPanelState extends ConsumerState<FileDiffPanel> {
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
     final ws = ref.watch(workspaceProvider);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final teamId = ws.selectedTeamId;
     final agents = ws.agents;
     final wsAgents = _workspaceAgents(agents);
@@ -221,7 +221,7 @@ class _FileDiffPanelState extends ConsumerState<FileDiffPanel> {
                     summary.workspacePath,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 10, fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, color: c.textMuted),
+                    style: TextStyle(fontSize: 10, fontFamily: ArborFonts.mono, fontFamilyFallback: ArborFonts.monoFallback, color: c.textMuted),
                   ),
                 ],
               ],
@@ -297,9 +297,9 @@ class _FileDiffPanelState extends ConsumerState<FileDiffPanel> {
                     style: TextStyle(fontSize: 10.5, color: c.textMuted),
                   ),
                 ),
-                Text('+${summary.additions}', style: TextStyle(fontSize: 10.5, fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, color: c.emerald)),
+                Text('+${summary.additions}', style: TextStyle(fontSize: 10.5, fontFamily: ArborFonts.mono, fontFamilyFallback: ArborFonts.monoFallback, color: c.emerald)),
                 const SizedBox(width: 6),
-                Text('-${summary.deletions}', style: TextStyle(fontSize: 10.5, fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, color: c.rose)),
+                Text('-${summary.deletions}', style: TextStyle(fontSize: 10.5, fontFamily: ArborFonts.mono, fontFamilyFallback: ArborFonts.monoFallback, color: c.rose)),
               ],
             ),
           ),
@@ -352,15 +352,15 @@ class _FileDiffPanelState extends ConsumerState<FileDiffPanel> {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 10.5,
-                                fontFamily: ATeamFonts.mono,
-                                fontFamilyFallback: ATeamFonts.monoFallback,
+                                fontFamily: ArborFonts.mono,
+                                fontFamilyFallback: ArborFonts.monoFallback,
                                 color: active ? c.accentSoftText : c.textSecondary,
                               ),
                             ),
                           ),
-                          Text('+${file.additions}', style: TextStyle(fontSize: 9.5, fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, color: c.emerald)),
+                          Text('+${file.additions}', style: TextStyle(fontSize: 9.5, fontFamily: ArborFonts.mono, fontFamilyFallback: ArborFonts.monoFallback, color: c.emerald)),
                           const SizedBox(width: 3),
-                          Text('-${file.deletions}', style: TextStyle(fontSize: 9.5, fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, color: c.rose)),
+                          Text('-${file.deletions}', style: TextStyle(fontSize: 9.5, fontFamily: ArborFonts.mono, fontFamilyFallback: ArborFonts.monoFallback, color: c.rose)),
                         ],
                       ),
                     ),
@@ -388,7 +388,7 @@ class _FileDiffPanelState extends ConsumerState<FileDiffPanel> {
   Widget _buildFileDiff(
     BuildContext context,
     dynamic s,
-    ATeamColors c,
+    ArborColors c,
     FileDiffFile? selectedFile,
   ) {
     if (_loadingFile) {
@@ -430,12 +430,12 @@ class _FileDiffPanelState extends ConsumerState<FileDiffPanel> {
                     selectedFile.path,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 10.5, fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, color: c.textSecondary),
+                    style: TextStyle(fontSize: 10.5, fontFamily: ArborFonts.mono, fontFamilyFallback: ArborFonts.monoFallback, color: c.textSecondary),
                   ),
                 ),
-                Text('+${diff.additions}', style: TextStyle(fontSize: 10.5, fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, color: c.emerald)),
+                Text('+${diff.additions}', style: TextStyle(fontSize: 10.5, fontFamily: ArborFonts.mono, fontFamilyFallback: ArborFonts.monoFallback, color: c.emerald)),
                 const SizedBox(width: 4),
-                Text('-${diff.deletions}', style: TextStyle(fontSize: 10.5, fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, color: c.rose)),
+                Text('-${diff.deletions}', style: TextStyle(fontSize: 10.5, fontFamily: ArborFonts.mono, fontFamilyFallback: ArborFonts.monoFallback, color: c.rose)),
               ],
             ),
           ),
@@ -462,8 +462,8 @@ class _FileDiffPanelState extends ConsumerState<FileDiffPanel> {
                         style: TextStyle(
                           fontSize: 10.5,
                           height: 1.55,
-                          fontFamily: ATeamFonts.mono,
-                          fontFamilyFallback: ATeamFonts.monoFallback,
+                          fontFamily: ArborFonts.mono,
+                          fontFamilyFallback: ArborFonts.monoFallback,
                           color: _lineFg(line, c),
                         ),
                       ),
@@ -485,7 +485,7 @@ class _FileDiffPanelState extends ConsumerState<FileDiffPanel> {
     );
   }
 
-  Color _lineBg(String line, ATeamColors c, bool dark) {
+  Color _lineBg(String line, ArborColors c, bool dark) {
     if (line.startsWith('+') && !line.startsWith('+++')) {
       return c.emerald.withValues(alpha: dark ? 0.14 : 0.12);
     }
@@ -496,7 +496,7 @@ class _FileDiffPanelState extends ConsumerState<FileDiffPanel> {
     return Colors.transparent;
   }
 
-  Color _lineFg(String line, ATeamColors c) {
+  Color _lineFg(String line, ArborColors c) {
     if (line.startsWith('+++') || line.startsWith('---')) return c.textMuted;
     if (line.startsWith('@@')) return c.accentSoftText;
     if (line.startsWith('+')) return c.emerald;
@@ -510,7 +510,7 @@ class _FileDiffPanelState extends ConsumerState<FileDiffPanel> {
     return c.textSecondary;
   }
 
-  Widget _badge(ATeamColors c, String text, IconData icon, Color fg, Color bg) {
+  Widget _badge(ArborColors c, String text, IconData icon, Color fg, Color bg) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(5)),
@@ -539,7 +539,7 @@ class _FileDiffPanelState extends ConsumerState<FileDiffPanel> {
     };
   }
 
-  Color _statusColor(ATeamColors c, String status) {
+  Color _statusColor(ArborColors c, String status) {
     return switch (status) {
       'added' || 'untracked' => c.emerald,
       'deleted' || 'conflicted' => c.rose,

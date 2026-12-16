@@ -4,17 +4,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/i18n.dart';
 import '../core/server_profile.dart';
-import '../services/ateam_api.dart';
+import '../services/arbor_api.dart';
 
-const _kLangKey = 'ateam.lang';
-const _kThemeKey = 'ateam.theme';
-const _kServersKey = 'ateam.servers';
-const _kActiveServerKey = 'ateam.active_server_id';
-const _kSendShortcutKey = 'ateam.send_shortcut';
-const _kPageSizeKey = 'ateam.page_size';
-const _kActorNameKey = 'ateam.actor_name';
-const _kDisabledPanelsKey = 'ateam.sidebar_disabled_panels';
-const _kLeftSidebarWidthKey = 'ateam.left_sidebar_width';
+const _kLangKey = 'arbor.lang';
+const _kThemeKey = 'arbor.theme';
+const _kServersKey = 'arbor.servers';
+const _kActiveServerKey = 'arbor.active_server_id';
+const _kSendShortcutKey = 'arbor.send_shortcut';
+const _kPageSizeKey = 'arbor.page_size';
+const _kActorNameKey = 'arbor.actor_name';
+const _kDisabledPanelsKey = 'arbor.sidebar_disabled_panels';
+const _kLeftSidebarWidthKey = 'arbor.left_sidebar_width';
 
 final sharedPreferencesProvider = Provider<SharedPreferences>(
   (ref) => throw UnimplementedError('sharedPreferencesProvider must be overridden'),
@@ -260,9 +260,9 @@ class ServerStoreNotifier extends Notifier<ServerStoreState> {
 final serverStoreProvider =
     NotifierProvider<ServerStoreNotifier, ServerStoreState>(ServerStoreNotifier.new);
 
-final ateamApiProvider = Provider<ATeamApi?>((ref) {
+final arborApiProvider = Provider<ArborApi?>((ref) {
   final profile = ref.watch(serverStoreProvider.select((s) => s.activeProfile));
   if (profile == null) return null;
   final actorName = ref.read(appSettingsProvider).actorName;
-  return ATeamApi(profile, actorName: actorName);
+  return ArborApi(profile, actorName: actorName);
 });

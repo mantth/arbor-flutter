@@ -1,8 +1,8 @@
-// AUTO-SYNCED from ateam/frontend/src/i18n/translations.ts
+// AUTO-SYNCED from arbor/frontend/src/i18n/translations.ts
 // Do not hand-edit values unless React source has also changed.
 const Map<String, Map<String, String>> kTranslations = {
   'zh': {
-    "appTitle": "ATeam · 多 Agent 协作空间",
+    "appTitle": "Arbor · 多 Agent 协作空间",
     "live": "已连接",
     "offline": "离线",
     "wsConnectedTip": "实时同步已连接",
@@ -58,7 +58,7 @@ const Map<String, Map<String, String>> kTranslations = {
     "dmNewSession": "新建私聊会话",
     "dmSessionDefaultName": "会话 {n}",
     "dmSessionRemove": "从侧边栏移除会话",
-    "dmSessionRemoveConfirm": "仅从 ATeam 侧边栏移除「{name}」，不会删除 Agent 侧的会话。",
+    "dmSessionRemoveConfirm": "仅从 Arbor 侧边栏移除「{name}」，不会删除 Agent 侧的会话。",
     "dmSessionRemoveBtn": "移除",
     "dmSessionExpand": "展开私聊会话",
     "dmSessionCollapse": "收起私聊会话",
@@ -443,7 +443,7 @@ const Map<String, Map<String, String>> kTranslations = {
     "sendBtn": "发送",
   },
   'en': {
-    "appTitle": "ATeam · Multi-Agent Workspace",
+    "appTitle": "Arbor · Multi-Agent Workspace",
     "live": "Connected",
     "offline": "Offline",
     "wsConnectedTip": "Live sync connected",
@@ -499,7 +499,7 @@ const Map<String, Map<String, String>> kTranslations = {
     "dmNewSession": "New private session",
     "dmSessionDefaultName": "Session {n}",
     "dmSessionRemove": "Remove from sidebar",
-    "dmSessionRemoveConfirm": "Remove \"{name}\" from the ATeam sidebar only? The session on the agent side will not be deleted.",
+    "dmSessionRemoveConfirm": "Remove \"{name}\" from the Arbor sidebar only? The session on the agent side will not be deleted.",
     "dmSessionRemoveBtn": "Remove",
     "dmSessionExpand": "Expand private sessions",
     "dmSessionCollapse": "Collapse private sessions",

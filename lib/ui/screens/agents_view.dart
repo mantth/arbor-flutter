@@ -89,7 +89,7 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
         await showAppModal<void>(
           context,
           builder: (ctx, isSheet) {
-            final c = ATeamColors.of(ctx);
+            final c = ArborColors.of(ctx);
             return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -112,7 +112,7 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
                         ),
                         child: SelectableText(
                           updated.token,
-                          style: const TextStyle(fontFamily: ATeamFonts.mono, fontFamilyFallback: ATeamFonts.monoFallback, fontSize: 11.5),
+                          style: const TextStyle(fontFamily: ArborFonts.mono, fontFamilyFallback: ArborFonts.monoFallback, fontSize: 11.5),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -176,7 +176,7 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
   Widget _buildDetail(
     BuildContext context,
     S s,
-    ATeamColors c,
+    ArborColors c,
     WorkspaceState ws,
     Agent agent,
   ) {
@@ -233,8 +233,8 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              fontFamily: ATeamFonts.mono,
-                              fontFamilyFallback: ATeamFonts.monoFallback,
+                              fontFamily: ArborFonts.mono,
+                              fontFamilyFallback: ArborFonts.monoFallback,
                               color: c.textPrimary,
                             ),
                           ),
@@ -313,8 +313,8 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 10,
-                            fontFamily: ATeamFonts.mono,
-                            fontFamilyFallback: ATeamFonts.monoFallback,
+                            fontFamily: ArborFonts.mono,
+                            fontFamilyFallback: ArborFonts.monoFallback,
                             color: c.textMuted,
                           ),
                         ),
@@ -385,8 +385,8 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            fontFamily: ATeamFonts.mono,
-                            fontFamilyFallback: ATeamFonts.monoFallback,
+                            fontFamily: ArborFonts.mono,
+                            fontFamilyFallback: ArborFonts.monoFallback,
                             color: c.textPrimary,
                           ),
                         ),
@@ -417,8 +417,8 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            fontFamily: ATeamFonts.mono,
-                            fontFamilyFallback: ATeamFonts.monoFallback,
+                            fontFamily: ArborFonts.mono,
+                            fontFamilyFallback: ArborFonts.monoFallback,
                             color: c.textPrimary,
                           ),
                         ),
@@ -650,7 +650,7 @@ class _AgentsViewState extends ConsumerState<AgentsView> {
     final s = ref.watch(stringsProvider);
     final ws = ref.watch(workspaceProvider);
     final notifier = ref.read(workspaceProvider.notifier);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final query = _query.trim().toLowerCase();
     final visibleAgents = ws.agents.where((a) {
       if (query.isEmpty) return true;

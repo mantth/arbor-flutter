@@ -191,7 +191,7 @@ class _RunsViewState extends ConsumerState<RunsView> {
     }
   }
 
-  Widget _statusBadge(BuildContext context, S s, ATeamColors c, String status) {
+  Widget _statusBadge(BuildContext context, S s, ArborColors c, String status) {
     final (color, icon, labelKey) = switch (status) {
       'running' => (c.accent, Icons.play_circle_outline_rounded, 'runLogStatusInProgress'),
       'succeeded' || 'completed' => (c.emerald, Icons.check_circle_outline_rounded, 'runLogStatusCompleted'),
@@ -209,7 +209,7 @@ class _RunsViewState extends ConsumerState<RunsView> {
   Widget _buildLogPanel(
     BuildContext context,
     S s,
-    ATeamColors c,
+    ArborColors c,
     WorkspaceState ws,
     AgentRun? selectedRun, {
     bool mobile = false,
@@ -312,8 +312,8 @@ class _RunsViewState extends ConsumerState<RunsView> {
                             ? SelectableText(
                                 raw.isEmpty ? s.t('runLogNoOutput') : raw,
                                 style: const TextStyle(
-                                  fontFamily: ATeamFonts.mono,
-                                  fontFamilyFallback: ATeamFonts.monoFallback,
+                                  fontFamily: ArborFonts.mono,
+                                  fontFamilyFallback: ArborFonts.monoFallback,
                                   fontSize: 11,
                                   height: 1.5,
                                   color: Color(0xFFE5E7EB),
@@ -375,7 +375,7 @@ class _RunsViewState extends ConsumerState<RunsView> {
           child: Consumer(
             builder: (ctx, ref, _) {
               final s = ref.watch(stringsProvider);
-              final c = ATeamColors.of(ctx);
+              final c = ArborColors.of(ctx);
               final ws = ref.watch(workspaceProvider);
               final current = ws.runs
                   .where((r) => r.id == run.id)
@@ -394,7 +394,7 @@ class _RunsViewState extends ConsumerState<RunsView> {
     final s = ref.watch(stringsProvider);
     final ws = ref.watch(workspaceProvider);
     final notifier = ref.read(workspaceProvider.notifier);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final filteredRuns = _filterAgentId == 'all'
         ? ws.runs
         : ws.runs.where((r) => r.agentId == _filterAgentId).toList();

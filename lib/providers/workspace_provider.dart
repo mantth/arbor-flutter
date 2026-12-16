@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/models.dart';
-import '../services/ateam_api.dart';
-import '../services/ateam_ws.dart';
+import '../services/arbor_api.dart';
+import '../services/arbor_ws.dart';
 import 'app_providers.dart';
 
 enum WorkspaceTab { chat, projects, agents, approvals, files, runs, settings }
@@ -305,7 +305,7 @@ class WorkspaceState {
 }
 
 class WorkspaceNotifier extends Notifier<WorkspaceState> {
-  ATeamWebSocket? _ws;
+  ArborWebSocket? _ws;
   Timer? _wsRefreshTimer;
   int _loadToken = 0;
 
@@ -313,15 +313,15 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
 
   @override
   WorkspaceState build() {
-    final api = ref.watch(ateamApiProvider);
+    final api = ref.watch(arborApiProvider);
     _disposeWs();
     ref.onDispose(_disposeWs);
     ref.listen(appSettingsProvider.select((s) => s.actorName), (_, next) {
-      final current = ref.read(ateamApiProvider);
+      final current = ref.read(arborApiProvider);
       if (current != null) current.actorName = next;
     });
     ref.listen(appSettingsProvider.select((s) => s.messagePageSize), (_, next) {
-      final current = ref.read(ateamApiProvider);
+      final current = ref.read(arborApiProvider);
       if (current != null) {
         current.actorName = ref.read(appSettingsProvider).actorName;
       }
@@ -332,7 +332,7 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
     return WorkspaceState(loading: api != null);
   }
 
-  ATeamApi? get _api => ref.read(ateamApiProvider);
+  ArborApi? get _api => ref.read(arborApiProvider);
 
   void _disposeWs() {
     _wsRefreshTimer?.cancel();
@@ -345,7 +345,7 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
     _disposeWs();
     final api = _api;
     if (api == null) return;
-    _ws = ATeamWebSocket(
+    _ws = ArborWebSocket(
       profile: api.profile,
       teamId: teamId,
       onStatusChanged: (connected) {

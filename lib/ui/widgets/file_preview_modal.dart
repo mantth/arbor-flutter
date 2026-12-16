@@ -95,7 +95,7 @@ class _FilePreviewModalState extends ConsumerState<_FilePreviewModal> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
-    final c = ATeamColors.of(context);
+    final c = ArborColors.of(context);
     final file = widget.file;
 
     return Column(

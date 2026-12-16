@@ -1,7 +1,7 @@
-import 'package:ateam_flutter/app.dart';
-import 'package:ateam_flutter/core/server_profile.dart';
-import 'package:ateam_flutter/models/models.dart';
-import 'package:ateam_flutter/providers/app_providers.dart';
+import 'package:arbor_flutter/app.dart';
+import 'package:arbor_flutter/core/server_profile.dart';
+import 'package:arbor_flutter/models/models.dart';
+import 'package:arbor_flutter/providers/app_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -55,7 +55,7 @@ void main() {
     expect(file.sizeBytes, 2048);
   });
 
-  testWidgets('ATeamApp renders ConnectScreen when no server is active',
+  testWidgets('ArborApp renders ConnectScreen when no server is active',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -65,12 +65,12 @@ void main() {
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
         ],
-        child: const ATeamApp(),
+        child: const ArborApp(),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('ATeam Hub'), findsOneWidget);
-    expect(find.text('连接到 ATeam 服务器'), findsOneWidget);
+    expect(find.text('Arbor Hub'), findsOneWidget);
+    expect(find.text('连接到 Arbor 服务器'), findsOneWidget);
   });
 }
